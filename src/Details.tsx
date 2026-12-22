@@ -12,6 +12,7 @@ import {
 import { percent, ram as memory, uptime, type Machine } from './model'
 import { Badge, Favorite } from './ui'
 import { ResourcePanel, Resources } from './Resources'
+import { History } from './History'
 
 function Metric({
   icon,
@@ -124,6 +125,7 @@ export function Details({
               note={new Date(data.received_at!).toLocaleDateString('ru')}
             />
           </div>
+          <History id={node.id} received={node.received_at} />
           {s.has_resources ? (
             <ResourcePanel id={node.id} received={node.received_at} />
           ) : (
