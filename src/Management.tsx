@@ -22,6 +22,7 @@ import {
 } from './model'
 import { Dialog, CopyValue, Badge } from './ui'
 import { Details } from './Details'
+import { Sparks, useSparks } from './Sparks'
 
 const narrow = matchMedia('(max-width: 850px)')
 function subscribeWidth(notify: () => void) {
@@ -208,6 +209,7 @@ export function Servers({
   const visible = filtered(nodes, filter, sort)
   const current = visible.find((n) => n.id === selected) || visible[0]
   const isMobile = useSyncExternalStore(subscribeWidth, () => narrow.matches)
+  const sparks = useSparks(!!current && (!isMobile || !selected))
   const count =
     Number(filter.group !== undefined) +
     Number(!!filter.country) +
@@ -337,6 +339,7 @@ export function Servers({
                   </b>
                   <small>{n.ip || n.provider || n.group_name || 'Без группы'}</small>
                   <Badge status={n.status} />
+                  <Sparks node={n} series={sparks.data?.[n.id]} failed={sparks.failed} />
                 </span>
                 <ChevronRight />
               </button>

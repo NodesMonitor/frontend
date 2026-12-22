@@ -1,0 +1,34 @@
+.workspace .row > span:first-child {
+  flex: 1;
+}
+.row .sparks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.row .sparks > span + span {
+  color: var(--aqua);
+}
+.row .sparks small {
+  font-size: 0.72rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1px 4px;
+}
+.row .sparks small b {
+  color: var(--text);
+  font-weight: 700;
+}
+.row .sparks svg {
+  display: block;
+  width: 100%;
+  height: 25px;
+  margin-top: 3px;
+}
+.row .sparks circle {
+  stroke: none;
+}
