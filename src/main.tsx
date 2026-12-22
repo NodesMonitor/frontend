@@ -269,7 +269,7 @@ function Details({
       socket: WebSocket,
       timer: number
     function open() {
-      socket = new WebSocket('wss://' + location.host + '/ws/' + node.id)
+      socket = new WebSocket('/ws/' + node.id)
       socket.onmessage = (e) => {
         setData(JSON.parse(e.data))
         setRetry(false)
