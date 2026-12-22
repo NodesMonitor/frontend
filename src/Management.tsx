@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useState, useSyncExternalStore } from 'react'
 import {
   ArrowRight,
   Server,
@@ -22,6 +22,12 @@ import {
 } from './model'
 import { Dialog, CopyValue, Badge } from './ui'
 import { Details } from './Details'
+
+const narrow = matchMedia('(max-width: 850px)')
+function subscribeWidth(notify: () => void) {
+  narrow.addEventListener('change', notify)
+  return () => narrow.removeEventListener('change', notify)
+}
 
 export type Modal =
   | { kind: 'new' | 'edit' | 'delete'; node?: Machine }
@@ -201,6 +207,7 @@ export function Servers({
   const [show, setShow] = useState<boolean>()
   const visible = filtered(nodes, filter, sort)
   const current = visible.find((n) => n.id === selected) || visible[0]
+  const isMobile = useSyncExternalStore(subscribeWidth, () => narrow.matches)
   const count =
     Number(filter.group !== undefined) +
     Number(!!filter.country) +
@@ -335,12 +342,14 @@ export function Servers({
               </button>
             ))}
           </aside>
-          <Details
-            key={current.id}
-            node={current}
-            back={() => select('')}
-            action={(kind) => action(current, kind)}
-          />
+          {(!isMobile || selected) && (
+            <Details
+              key={current.id}
+              node={current}
+              back={() => select('')}
+              action={(kind) => action(current, kind)}
+            />
+          )}
         </div>
       ) : (
         <section className="surface empty">Нет серверов по выбранным условиям</section>

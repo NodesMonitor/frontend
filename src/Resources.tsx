@@ -8,8 +8,58 @@ import {
   Server,
   Gauge,
 } from 'lucide-react'
-import { bytes, networkTotal, percent, rate, type Counters, type Sample } from './model'
+import { useState, useEffect } from 'react'
+import {
+  api,
+  bytes,
+  networkTotal,
+  percent,
+  rate,
+  type Counters,
+  type Sample,
+  type Snapshot,
+} from './model'
 import './resources.css'
+
+export function ResourcePanel({ id, received }: { id: string; received: string | null }) {
+  const [detail, setDetail] = useState<Sample>()
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
+  useEffect(() => {
+    const request = new AbortController()
+    const timeout = window.setTimeout(() => request.abort('timeout'), 10000)
+    api<Snapshot>('/metrics/' + encodeURIComponent(id), undefined, request.signal)
+      .then((frame) => {
+        if (request.signal.aborted) return
+        setDetail(frame.sample ?? undefined)
+        setFailed(!frame.sample)
+      })
+      .catch(() => {
+        if (!request.signal.aborted || request.signal.reason === 'timeout') setFailed(true)
+      })
+      .finally(() => clearTimeout(timeout))
+    return () => {
+      clearTimeout(timeout)
+      request.abort()
+    }
+  }, [id, received, attempt])
+  if (failed)
+    return (
+      <p role="alert">
+        Не удалось загрузить показатели сервера.{' '}
+        <button
+          onClick={() => {
+            setFailed(false)
+            setDetail(undefined)
+            retry((n) => n + 1)
+          }}
+        >
+          Повторить
+        </button>
+      </p>
+    )
+  return detail ? <Resources s={detail} /> : <p role="status">Загружаем показатели…</p>
+}
 
 function speed(c: Counters, direction: 'input' | 'output') {
   const value = rate(c, direction)

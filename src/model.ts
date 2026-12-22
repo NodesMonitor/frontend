@@ -27,6 +27,7 @@ type Volume = {
   available_bytes: number
 }
 export type Sample = {
+  has_resources?: boolean
   measured_unix_ms: number
   agent_version: string
   helper_version?: string
@@ -165,7 +166,7 @@ export function percent(n?: number) {
   return n == null ? 'Нет данных' : n.toLocaleString('ru', { maximumFractionDigits: 1 }) + ' %'
 }
 
-export async function api<T>(url: string, data?: object): Promise<T> {
+export async function api<T>(url: string, data?: object, signal?: AbortSignal): Promise<T> {
   const res = await fetch(
     url,
     data
@@ -174,7 +175,7 @@ export async function api<T>(url: string, data?: object): Promise<T> {
           headers: { 'Content-Type': 'application/json', 'X-NM-Request': '1' },
           body: JSON.stringify(data),
         }
-      : {},
+      : { signal },
   )
   if (!res.ok) {
     if (res.status === 401 && url !== '/api/login') window.dispatchEvent(new Event('expired'))

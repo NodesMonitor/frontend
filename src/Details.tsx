@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { percent, ram as memory, uptime, type Machine } from './model'
 import { Badge, Favorite } from './ui'
-import { Resources } from './Resources'
+import { ResourcePanel, Resources } from './Resources'
 
 function Metric({
   icon,
@@ -124,7 +124,11 @@ export function Details({
               note={new Date(data.received_at!).toLocaleDateString('ru')}
             />
           </div>
-          {s.agent_usage && <Resources s={s} />}
+          {s.has_resources ? (
+            <ResourcePanel id={node.id} received={node.received_at} />
+          ) : (
+            s.agent_usage && <Resources s={s} />
+          )}
           <h3>Компоненты</h3>
           <div className="versions">
             <span>
