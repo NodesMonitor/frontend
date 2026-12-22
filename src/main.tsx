@@ -290,7 +290,7 @@ function Details({
   }, [node.id])
   const s = data?.sample
   const ram =
-    s?.ram_total_bytes && s.ram_used_bytes != null
+    s?.ram_total_bytes != null && s.ram_total_bytes > 0 && s.ram_used_bytes != null
       ? (s.ram_used_bytes / s.ram_total_bytes) * 100
       : undefined
   const gib = (n: number) => (n / 2 ** 30).toLocaleString('ru', { maximumFractionDigits: 2 })
@@ -378,6 +378,7 @@ function Details({
 
 function Dashboard({ user, logout }: { user: User; logout: () => void }) {
   const [nodes, setNodes] = useState<NodeInfo[]>()
+  const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 850px)').matches)
   const [selected, select] = useState('')
   const [query, search] = useState('')
   const [adding, add] = useState(false)
@@ -395,6 +396,9 @@ function Dashboard({ user, logout }: { user: User; logout: () => void }) {
   }
   useEffect(() => {
     refresh()
+    const media = matchMedia('(max-width: 850px)')
+    const resized = () => setNarrow(media.matches)
+    media.addEventListener('change', resized)
     const keyboard = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -402,7 +406,10 @@ function Dashboard({ user, logout }: { user: User; logout: () => void }) {
       }
     }
     document.addEventListener('keydown', keyboard)
-    return () => document.removeEventListener('keydown', keyboard)
+    return () => {
+      document.removeEventListener('keydown', keyboard)
+      media.removeEventListener('change', resized)
+    }
   }, [])
   const filtered = nodes?.filter((n) => n.name.toLowerCase().includes(query.toLowerCase()))
   const node = filtered?.find((n) => n.id === selected) || filtered?.[0]
@@ -515,7 +522,9 @@ function Dashboard({ user, logout }: { user: User; logout: () => void }) {
               ))}
               {!node && <p>Ничего не найдено</p>}
             </aside>
-            {node && <Details key={node.id} node={node} back={() => select('')} action={action} />}
+            {node && (!narrow || selected) && (
+              <Details key={node.id} node={node} back={() => select('')} action={action} />
+            )}
           </div>
         )}
       </main>
