@@ -1,0 +1,25 @@
+# Локальные настройки и секреты
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+/secrets/
+
+# Рабочие файлы
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Зависимости, сборка и отчёты
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
