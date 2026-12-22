@@ -1,6 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { uptime, percent, average, filtered } from '../src/model.ts'
+import { uptime, percent, average, filtered, bytes, rate, networkTotal } from '../src/model.ts'
+
+test('скорость учитывает фактический интервал, первый замер и отсутствие трафика', () => {
+  const counters = { input_bytes: 4096, output_bytes: 0 }
+  assert.equal(rate(counters, 'input'), undefined)
+  const next = { ...counters, elapsed_ms: 2500, input_delta_bytes: 2560, output_delta_bytes: 0 }
+  assert.equal(rate(next, 'input'), 1024)
+  assert.equal(rate(next, 'output'), 0)
+  assert.equal(rate({ ...next, elapsed_ms: 0 }, 'input'), undefined)
+  assert.equal(
+    networkTotal([{ traffic: counters }, { traffic: { input_bytes: 0, output_bytes: 1 } }]),
+    4097,
+  )
+  assert.equal(bytes(1024), '1 КиБ')
+  assert.equal(bytes(0), '0 Б')
+  assert.equal(bytes(), 'Нет данных')
+})
 
 test('отсутствие данных отличается от нуля', () => {
   assert.equal(percent(0), '0 %')
