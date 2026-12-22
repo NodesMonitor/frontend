@@ -22,6 +22,7 @@ function Chart({ points, metric }: { points: Point[]; metric: 'cpu' | 'ram' }) {
   const numbers = values.filter((v): v is number => v != null)
   if (!numbers.length) return <small className="no-chart">Нет измерений за период</small>
   const top = Math.max(1, ...numbers) * 1.12
+  const minutes = (Date.parse(points[1].time) - Date.parse(points[0].time)) / 60000
   const pos = (i: number) => [(i * 300) / (points.length - 1), 77 - ((values[i] ?? 0) * 70) / top]
   const lines: number[][] = []
   values.forEach((v, i) => {
@@ -89,7 +90,7 @@ function Chart({ points, metric }: { points: Point[]; metric: 'cpu' | 'ram' }) {
       )}
       <div className="axis">
         <span>{time(0)}</span>
-        <span>Макс. {percent(Math.max(...numbers))}</span>
+        <span>Среднее за {minutes} мин</span>
         <span>{time(points.length - 1)}</span>
       </div>
     </div>
