@@ -1,6 +1,8 @@
 export type User = { login: string; project: string }
 export type NodeInfo = {
   id: string
+  ip: string | null
+  pinned: boolean
   name: string
   country: string
   provider: string
@@ -30,6 +32,47 @@ export type Snapshot = {
   status: keyof typeof statuses
   sample: Sample | null
   received_at: string | null
+}
+export type Group = {id:string; name:string}
+export type Machine = NodeInfo & Snapshot
+export type Point = {time:string;cpu:number|null;ram:number|null}
+export const periods = {'1h':'1 час','6h':'6 часов','24h':'24 часа'}
+export type Period = keyof typeof periods
+export type Status = keyof typeof statuses
+export type Filter = {group?:string; country?:string; status?:Status; query?:string; pinned?:boolean}
+export type Sort = 'recent'|'name'|'cpu'|'ram'|'status'
+
+export function ram(s?:Sample|null){
+  return s?.ram_total_bytes && s.ram_used_bytes!=null ? s.ram_used_bytes/s.ram_total_bytes*100 : undefined
+}
+
+export function average(nodes:Machine[], metric:'cpu'|'ram'){
+  const values=nodes.filter(n=>n.status==='online')
+    .map(n=>metric==='cpu'?n.sample?.cpu_percent:ram(n.sample))
+    .filter((v):v is number=>v!=null)
+  return values.length?values.reduce((sum,v)=>sum+v,0)/values.length:undefined
+}
+
+export function matches(n:NodeInfo,q:string){
+  const key=q.trim().toLowerCase()
+  return n.name.toLowerCase().includes(key)||!!n.ip?.toLowerCase().includes(key)
+}
+
+export function filtered(nodes:Machine[], f:Filter, sort:Sort){
+  const result=nodes.filter(n=>matches(n,f.query||'') &&
+    (f.group===undefined || n.group_name===f.group) &&
+    (!f.country||n.country===f.country)&&(!f.status||n.status===f.status)&&(!f.pinned||n.pinned))
+  const weight={offline:0,unstable:1,unknown:2,waiting:3,online:4}
+  if(sort==='recent')return result
+  function value(n:Machine){
+    if(n.status!=='online')return -1
+    return (sort==='cpu'?n.sample?.cpu_percent:ram(n.sample))??-1
+  }
+  return result.sort((a,b)=>{
+    if(sort==='name')return a.name.localeCompare(b.name,'ru',{numeric:true})
+    if(sort==='status')return weight[a.status]-weight[b.status]
+    return value(b)-value(a)
+  })
 }
 
 export function uptime(seconds?: number) {
