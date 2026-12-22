@@ -56,6 +56,10 @@ export type Sample = {
     cpu_percent?: number
     traffic?: Counters
     buffer_bytes?: number
+    buffer_limit_bytes?: number
+    buffer_samples?: number
+    dropped_samples?: number
+    buffer_writable?: boolean
   }
 }
 

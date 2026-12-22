@@ -82,6 +82,12 @@
   margin: 0;
   font-weight: 650;
 }
+.resources .buffer-note {
+  margin: 8px 4px 0;
+}
+.resources .buffer-loss {
+  color: var(--warn);
+}
 @container (max-width:440px) {
   .device,
   .load-pair {

@@ -238,13 +238,41 @@ export function Resources({ s }: { s: Sample }) {
             ? '↓ ' + speed(agent.traffic, 'input') + ' · ↑ ' + speed(agent.traffic, 'output')
             : 'Нет данных'}
         </dd>
-        {agent?.buffer_bytes != null && (
+        {agent?.buffer_writable === false && (
           <>
             <dt>Буфер</dt>
-            <dd>{bytes(agent.buffer_bytes)}</dd>
+            <dd role="alert">Запись недоступна. При обрыве связи возможна потеря данных.</dd>
+          </>
+        )}
+        {agent?.buffer_writable !== false && agent?.buffer_bytes != null && (
+          <>
+            <dt>Буфер на диске</dt>
+            <dd>
+              {bytes(agent.buffer_bytes)}
+              {agent.buffer_limit_bytes != null && <> из {bytes(agent.buffer_limit_bytes)}</>}
+            </dd>
+          </>
+        )}
+        {agent?.buffer_samples != null && (
+          <>
+            <dt>Пакетов в очереди</dt>
+            <dd>{agent.buffer_samples.toLocaleString('ru')}</dd>
+          </>
+        )}
+        {agent?.dropped_samples != null && (
+          <>
+            <dt>Потеряно из буфера</dt>
+            <dd className={agent.dropped_samples ? 'buffer-loss' : undefined}>
+              {agent.dropped_samples.toLocaleString('ru')}
+            </dd>
           </>
         )}
       </dl>
+      {agent?.buffer_samples != null && (
+        <small className="buffer-note">
+          Очередь на момент замера, до отправки пакета. Потери указаны за всё время работы буфера.
+        </small>
+      )}
     </div>
   )
 }
