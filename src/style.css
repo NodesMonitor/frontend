@@ -160,8 +160,6 @@ label input {
   margin: 16px 0;
 }
 .brand,
-.account,
-.project,
 .heading,
 header,
 .corner,
@@ -270,44 +268,10 @@ header {
   background: var(--paper);
   gap: 32px;
 }
-.project,
-.account {
-  gap: 12px;
-  font-weight: 600;
-  font-size: 0.92rem;
-}
-.project {
-  color: var(--muted);
-  padding-left: 28px;
-  border-left: 1px solid var(--line);
-}
-.project svg {
-  width: 17px;
-}
-.account {
-  margin-left: auto;
-}
-.dashboard {
-  width: 90%;
-  max-width: 1280px;
-  margin: 40px auto;
-}
 .heading {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-}
-.title {
-  margin-bottom: 26px;
-}
-.title small {
-  display: inline-block;
-  font-size: 1rem;
-  vertical-align: middle;
-  border-radius: 12px;
-  padding: 1px 9px;
-  background: var(--tint);
-  color: var(--accent);
 }
 .workspace {
   display: grid;
@@ -526,8 +490,7 @@ dialog p {
   background: var(--bg);
 }
 @media (max-width: 850px) {
-  .art,
-  .project {
+  .art {
     display: none;
   }
   .login {
@@ -573,30 +536,8 @@ dialog p {
     height: 68px;
     gap: 0;
   }
-  .account {
-    gap: 0;
-  }
-  .account span {
-    display: none;
-  }
   h1 {
     font-size: 1.6rem;
-  }
-  .dashboard {
-    margin: 24px auto;
-    width: 93%;
-  }
-  .title {
-    gap: 6px;
-    margin-bottom: 16px;
-  }
-  .title small {
-    display: none;
-  }
-  .title .primary {
-    padding: 10px 14px;
-    font-size: 0.86rem;
-    gap: 4px;
   }
   .details,
   dialog {
