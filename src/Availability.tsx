@@ -23,6 +23,7 @@ type Report = {
   end: string
   fleet: Record<Source, Stats>
   nodes: Record<string, Record<Source, Stats>>
+  targets?: Record<string, Record<string, Stats>>
 }
 const periods = { '24h': '24 ч', '7d': '7 дней', '30d': '30 дней', '90d': '90 дней' }
 const label = { heartbeat: 'Heartbeat', tcp: 'TCP' }
@@ -42,14 +43,16 @@ function Timeline({
   report,
   id,
   source,
+  endpoint,
   full = false,
 }: {
   report: Report
   id: string
   source: Source
+  endpoint?: string
   full?: boolean
 }) {
-  const s = report.nodes[id]?.[source]
+  const s = endpoint ? report.targets?.[id]?.[endpoint] : report.nodes[id]?.[source]
   if (!s) return null
   const first = Date.parse(report.start)
   const offset = (v: string) => (100 * (Date.parse(v) - first)) / (Date.parse(report.end) - first)
@@ -57,7 +60,7 @@ function Timeline({
   return (
     <div className="source-line">
       <div className="source-heading">
-        <b>{label[source]}</b>
+        <b>{endpoint || label[source]}</b>
         <span>{state[s.status]}</span>
         <strong>{ratio(s.availability)}</strong>
       </div>
@@ -65,7 +68,11 @@ function Timeline({
         className="uptime-track"
         role="img"
         aria-label={
-          label[source] + ' · ' + state[s.status] + ' · доступность ' + ratio(s.availability)
+          (endpoint || label[source]) +
+          ' · ' +
+          state[s.status] +
+          ' · доступность ' +
+          ratio(s.availability)
         }
       >
         {s.intervals.map((part, i) => (
@@ -133,23 +140,50 @@ function Signals({
   const hb = current.heartbeat.status
   const tcp = current.tcp.status
   const configured = !!node.tcp_target
-  const note = !configured
-    ? ''
-    : tcp === 'offline' && hb === 'offline'
-      ? 'Вероятная недоступность сервера. Причину нужно проверить.'
-      : tcp === 'offline' && hb === 'online'
-        ? 'Агент на связи, но TCP не отвечает.'
-        : tcp === 'online' && hb === 'offline'
-          ? 'TCP отвечает, но сигнал агента потерян.'
-          : ''
+  const endpoints = Object.keys(report.targets?.[node.id] ?? {}).sort()
+  const note =
+    !configured || node.tcp_paused
+      ? ''
+      : tcp === 'offline' && hb === 'offline'
+        ? 'Вероятная недоступность сервера. Причину нужно проверить.'
+        : tcp === 'offline' && hb === 'online'
+          ? 'Агент на связи, но TCP не отвечает.'
+          : tcp === 'online' && hb === 'offline'
+            ? 'TCP отвечает, но сигнал агента потерян.'
+            : ''
   return (
     <>
       <Timeline report={report} source="heartbeat" id={node.id} full={full} />
-      {configured && <small className="endpoint">{node.tcp_target}</small>}
+      {configured && (
+        <small className="endpoint">
+          {[node.tcp_target, ...(node.tcp_extra ?? [])].join(' · ')} · каждые{' '}
+          {node.tcp_interval || 30} с
+        </small>
+      )}
+      {node.tcp_paused && (
+        <p className="warning">
+          Проверка приостановлена. Проверьте публичный IP агента и разрешённые адреса.
+        </p>
+      )}
       {configured || current.tcp.coverage > 0 ? (
         <Timeline report={report} source="tcp" id={node.id} full={full} />
       ) : (
-        <small className="endpoint">TCP · цель не задана</small>
+        <small className="endpoint">TCP-проверка не настроена</small>
+      )}
+      {endpoints.length > 1 && (
+        <details className="tcp-history">
+          <summary>По портам ({endpoints.length})</summary>
+          {endpoints.map((endpoint) => (
+            <Timeline
+              key={endpoint}
+              endpoint={endpoint}
+              report={report}
+              source="tcp"
+              id={node.id}
+              full={full}
+            />
+          ))}
+        </details>
       )}
       {note && <p className="warning">{note}</p>}
     </>
@@ -178,7 +212,15 @@ export function SignalSummary({ node }: { node: Machine }) {
   )
 }
 
-export function Availability({ nodes, open }: { nodes: Machine[]; open: (id: string) => void }) {
+export function Availability({
+  nodes,
+  open,
+  configure,
+}: {
+  nodes: Machine[]
+  open: (id: string) => void
+  configure: (node?: Machine) => void
+}) {
   const [period, choose] = useState(() => {
     const saved = localStorage.getItem('availabilityPeriod') || ''
     return Object.hasOwn(periods, saved) ? saved : '24h'
@@ -218,6 +260,7 @@ export function Availability({ nodes, open }: { nodes: Machine[]; open: (id: str
           <div className="uptime-totals">
             {(['heartbeat', 'tcp'] as const).map((k) => {
               const s = data.fleet[k]
+              const empty = k === 'tcp' && !nodes.some((n) => n.tcp_target)
               return (
                 <section className="surface" key={k}>
                   <div className="card-title">
@@ -226,11 +269,23 @@ export function Availability({ nodes, open }: { nodes: Machine[]; open: (id: str
                     </span>
                     {label[k]}
                   </div>
-                  <strong>{ratio(s.availability)}</strong>
-                  <small>
-                    Покрытие {ratio(s.coverage)}
-                    {s.availability != null && ' · Сбоев ' + s.failures}
-                  </small>
+                  {empty && (
+                    <>
+                      <strong className="tcp-empty">TCP-проверка не настроена</strong>
+                      <button className="secondary" onClick={() => configure()}>
+                        Настроить
+                      </button>
+                    </>
+                  )}
+                  {(!empty || s.availability != null) && (
+                    <>
+                      <strong>{ratio(s.availability)}</strong>
+                      <small>
+                        Покрытие {ratio(s.coverage)}
+                        {s.availability != null && ' · Сбоев ' + s.failures}
+                      </small>
+                    </>
+                  )}
                 </section>
               )
             })}
@@ -245,16 +300,22 @@ export function Availability({ nodes, open }: { nodes: Machine[]; open: (id: str
           </div>
           {nodes.map((node) => (
             <section className="surface" key={node.id}>
-              <button className="node-jump" onClick={() => open(node.id)}>
-                {node.name}
-                <ArrowRight />
-              </button>
+              <div className="tcp-action-row">
+                <button className="node-jump" onClick={() => open(node.id)}>
+                  {node.name}
+                  <ArrowRight />
+                </button>
+                <button className="secondary" onClick={() => configure(node)}>
+                  Настроить TCP
+                </button>
+              </div>
               <Signals node={node} report={data} full />
             </section>
           ))}
           <small>
             Покрытие показывает, какую часть периода удалось наблюдать. Доступность рассчитана
             только за это время. Для проекта учитывается длительность наблюдений каждого сервера.
+            Если недоступен хотя бы один порт, сервер считается недоступным по TCP.
           </small>
         </>
       )}

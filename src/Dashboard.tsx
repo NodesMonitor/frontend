@@ -383,7 +383,13 @@ export function Dashboard({
               <p>Добавьте сервер, чтобы увидеть его ресурсы и состояние связи.</p>
             </section>
           ) : page === 'availability' ? (
-            <Availability nodes={nodes} open={open} />
+            <Availability
+              nodes={nodes}
+              open={open}
+              configure={(node) =>
+                show({ kind: 'tcp', node: node || nodes[0], nodes: node ? undefined : nodes })
+              }
+            />
           ) : page === 'incidents' ? (
             <Incidents open={open} />
           ) : page === 'overview' ? (
@@ -411,7 +417,7 @@ export function Dashboard({
               sort={sort}
               setSort={setSort}
               action={(node, kind) => {
-                if (kind === 'edit' || kind === 'delete') show({ node, kind })
+                if (kind === 'edit' || kind === 'delete' || kind === 'tcp') show({ node, kind })
                 else if (kind === 'pin') pin(node)
                 else
                   save(

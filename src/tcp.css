@@ -1,0 +1,90 @@
+.tcp-name,
+.tcp-enable,
+.tcp-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tcp-name {
+  font-weight: 700;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.tcp-enable {
+  justify-content: space-between;
+  cursor: pointer;
+}
+.tcp-enable input {
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 26px;
+  min-height: 26px;
+  border-radius: 20px;
+  cursor: pointer;
+  background: var(--muted);
+  border: 0;
+}
+.tcp-enable input::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  margin: 4px;
+}
+.tcp-enable input:checked {
+  background: var(--accent);
+}
+.tcp-enable input:checked::before {
+  transform: translateX(20px);
+}
+.tcp-config select,
+.tcp-node select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+.tcp-config .tcp-info {
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 0.88rem;
+}
+.tcp-config small {
+  color: var(--muted);
+  display: block;
+  line-height: 1.45;
+}
+.tcp-config label,
+.tcp-node {
+  margin-top: 14px;
+}
+.tcp-action-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tcp-action-row button.secondary {
+  padding: 9px 14px;
+  font-size: 0.88rem;
+}
+.tcp-config .pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.uptime-totals .tcp-empty {
+  font-size: 1.08rem;
+  letter-spacing: normal;
+  margin-bottom: 12px;
+}
+.tcp-history summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin-top: 14px;
+}
+.tcp-history .source-heading b {
+  overflow-wrap: anywhere;
+}

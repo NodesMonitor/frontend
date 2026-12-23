@@ -24,6 +24,7 @@ import {
 } from './model'
 import { Dialog, CopyValue, Badge } from './ui'
 import { Details } from './Details'
+import { TcpSettings } from './TcpSettings'
 import { Sparks, useSparks } from './Sparks'
 import { Updates } from './Updates'
 
@@ -34,6 +35,7 @@ function subscribeWidth(notify: () => void) {
 }
 
 export type Modal =
+  | { kind: 'tcp'; node: Machine; nodes?: Machine[] }
   | { kind: 'new' | 'edit' | 'delete'; node?: Machine }
   | { kind: 'group' | 'removeGroup'; group?: Group }
   | { kind: 'token'; enrollment: Enrollment }
@@ -71,6 +73,17 @@ export function Editor({
       deleting || group ? data : { ...data, ip: String(data.ip).trim() || null },
     )
   }
+  if (modal.kind === 'tcp')
+    return (
+      <TcpSettings
+        node={modal.node}
+        nodes={modal.nodes}
+        close={close}
+        save={save}
+        busy={busy}
+        error={error}
+      />
+    )
   if (modal.kind === 'token') {
     const en = modal.enrollment
     return (
@@ -208,19 +221,7 @@ export function Editor({
               Провайдер
               <input name="provider" maxLength={100} defaultValue={n?.provider} />
             </label>
-            <label>
-              Цель TCP · необязательно
-              <input
-                name="tcp_target"
-                maxLength={260}
-                defaultValue={n?.tcp_target}
-                placeholder="IP:порт или [IPv6]:порт"
-              />
-            </label>
-            <small>
-              Только публичный IP и порт из списка разрешённых администратором целей. Оставьте поле
-              пустым, чтобы отключить проверку.
-            </small>
+            <small>Проверку портов можно настроить в карточке сервера через «Настроить TCP».</small>
           </>
         )}
         {error && <p role="alert">{error}</p>}
@@ -257,7 +258,7 @@ export function Servers({
   setFilter: (f: Filter) => void
   sort: Sort
   setSort: (s: Sort) => void
-  action: (n: Machine, kind: 'edit' | 'delete' | 'pin' | 'token' | 'revoke') => void
+  action: (n: Machine, kind: 'edit' | 'delete' | 'pin' | 'token' | 'revoke' | 'tcp') => void
 }) {
   const [show, setShow] = useState<boolean>()
   const visible = filtered(nodes, filter, sort)

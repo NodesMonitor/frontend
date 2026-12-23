@@ -7,6 +7,7 @@ import {
   MemoryStick,
   Activity,
   Pencil,
+  RadioTower,
   Trash2,
 } from 'lucide-react'
 import { percent, ram as memory, uptime, type Machine } from './model'
@@ -48,7 +49,7 @@ export function Details({
 }: {
   node: Machine
   back: () => void
-  action: (kind: 'edit' | 'delete' | 'pin' | 'token' | 'revoke') => void
+  action: (kind: 'edit' | 'delete' | 'pin' | 'token' | 'revoke' | 'tcp') => void
 }) {
   const s = node.sample
   const status = node.status
@@ -79,6 +80,10 @@ export function Details({
           <Pencil />
           Изменить
         </button>
+        <button onClick={() => action('tcp')}>
+          <RadioTower />
+          Настроить TCP
+        </button>
         <button className="danger" onClick={() => action('delete')}>
           <Trash2 />
           Удалить
@@ -90,7 +95,7 @@ export function Details({
         <div className="empty">
           <Activity />
           <h3>Ждём первый сигнал</h3>
-          <p>Установите Agent на сервере и введите одноразовый токен.</p>
+          <p>Выполните команду подключения по SSH на сервере.</p>
         </div>
       )}
       {s && (

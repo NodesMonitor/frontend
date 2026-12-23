@@ -8,6 +8,12 @@ export type NodeInfo = {
   provider: string
   group_name: string
   tcp_target: string
+  tcp_peer: string
+  tcp_extra: string[]
+  tcp_paused: boolean
+  tcp_interval: number
+  tcp_timeout: number
+  tcp_failures: number
   enrolled_at: string | null
   token_active: boolean
 }
