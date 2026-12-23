@@ -1,6 +1,8 @@
 import { type FormEvent, useState, useSyncExternalStore } from 'react'
 import {
   ArrowRight,
+  Copy,
+  Check,
   Server,
   Search,
   Star,
@@ -52,6 +54,8 @@ export function Editor({
   busy: boolean
 }) {
   const n = 'node' in modal ? modal.node : undefined
+  const [copied, markCopied] = useState(false)
+  const [copyError, markError] = useState(false)
   const g = 'group' in modal ? modal.group : undefined
   const kind = modal.kind
   const group = kind === 'group' || kind === 'removeGroup'
@@ -72,14 +76,60 @@ export function Editor({
     return (
       <Dialog close={close}>
         <h2 id="modal-heading">Подключение сервера</h2>
-        <p>В каталоге проверенного комплекта Agent на Linux выполните команду</p>
-        <CopyValue value={'sudo bash install.sh ' + en.endpoint} />
-        <p>
-          Введите токен по запросу установщика. Он действует один раз до{' '}
-          {new Date(en.token_expires).toLocaleTimeString('ru')}.
+        <p className="enroll-target">
+          <Server size={20} />
+          {en.name || en.endpoint}
         </p>
-        <CopyValue value={en.token} secret />
-        <button className="primary" onClick={close}>
+        {en.command ? (
+          <>
+            <p>
+              Вставьте команду в Bash по SSH на этом сервере. Она установит Docker при
+              необходимости, запустит Agent и Helper и привяжет сервер к панели.
+            </p>
+            <button
+              className="primary"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(en.command!)
+                  markCopied(true)
+                  markError(false)
+                } catch {
+                  markError(true)
+                }
+              }}
+            >
+              {copied ? <Check /> : <Copy />}
+              {copied ? 'Команда скопирована' : 'Скопировать команду'}
+            </button>
+            {copyError && (
+              <p role="alert">
+                Браузер запретил копирование. Разрешите доступ к буферу обмена или используйте
+                скрытый ввод ниже.
+              </p>
+            )}
+            <p>
+              В команде одноразовый токен до {new Date(en.token_expires).toLocaleTimeString('ru')}.
+              Не пересылайте её. Если терминал записывается, выберите скрытый ввод.
+            </p>
+            <details className="enroll-manual">
+              <summary>Установка со скрытым вводом токена</summary>
+              <p>Выполните команду и вставьте токен по запросу.</p>
+              <CopyValue value={en.manual_command!} />
+              <CopyValue value={en.token} secret />
+            </details>
+          </>
+        ) : (
+          <>
+            <p>
+              На панели ещё нет установочного комплекта. В каталоге доверенного комплекта Agent
+              выполните команду и введите токен до{' '}
+              {new Date(en.token_expires).toLocaleTimeString('ru')}.
+            </p>
+            <CopyValue value={'sudo bash install.sh ' + en.endpoint} />
+            <CopyValue value={en.token} secret />
+          </>
+        )}
+        <button className={en.command ? 'enroll-open' : 'primary'} onClick={close}>
           К серверу
           <ArrowRight />
         </button>

@@ -11,7 +11,15 @@ export type NodeInfo = {
   enrolled_at: string | null
   token_active: boolean
 }
-export type Enrollment = { id: string; token: string; token_expires: string; endpoint: string }
+export type Enrollment = {
+  id: string
+  name: string
+  token: string
+  token_expires: string
+  endpoint: string
+  command?: string
+  manual_command?: string
+}
 export type Counters = {
   input_bytes: number
   output_bytes: number

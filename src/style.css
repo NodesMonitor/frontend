@@ -255,6 +255,26 @@ article div {
   right: 4px;
   top: 4px;
 }
+.enroll-target {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.enroll-manual summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding-block: 8px;
+}
+.enroll-manual .copy {
+  margin-block: 12px;
+}
+.enroll-open {
+  margin-top: 16px;
+  width: 100%;
+}
 form .primary,
 dialog > .primary {
   width: 100%;
