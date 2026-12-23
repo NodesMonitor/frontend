@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Bot,
+  Bell,
   Activity,
   CircleAlert,
   ChevronRight,
@@ -32,6 +33,7 @@ import { useFleet } from './useFleet'
 import { Overview } from './Overview'
 import { Incidents } from './Incidents'
 import { Availability } from './Availability'
+import { Notifications } from './Notifications'
 import { Editor, Servers, Agents, Groups, type Modal } from './Management'
 import { Dialog } from './ui'
 
@@ -40,6 +42,7 @@ const pages = {
   servers: ['Серверы', Server],
   incidents: ['Инциденты', CircleAlert],
   availability: ['Доступность', Activity],
+  notifications: ['Уведомления', Bell],
   groups: ['Группы', Folder],
   agents: ['Агенты', Bot],
   settings: ['Настройки', Settings],
@@ -304,7 +307,7 @@ export function Dashboard({
                 {link}
               </small>
             </div>
-            {primary.includes(page) && page !== 'incidents' && page !== 'availability' && add}
+            {['overview', 'servers', 'groups', 'agents'].includes(page) && add}
           </div>
           {error && (
             <p role="alert">
@@ -356,6 +359,8 @@ export function Dashboard({
                 Выйти
               </button>
             </section>
+          ) : page === 'notifications' ? (
+            <Notifications />
           ) : !loaded ? (
             !error && <p>Загружаем серверы…</p>
           ) : group ? (

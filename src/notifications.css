@@ -1,0 +1,139 @@
+.notifications {
+  overflow-wrap: anywhere;
+}
+.notifications a {
+  color: var(--accent);
+}
+.notifications .surface {
+  padding: 20px;
+}
+.notifications h3 {
+  margin: 0;
+}
+.notifications .heading {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.notifications label {
+  font-size: 0.87rem;
+  min-width: 0;
+}
+.notifications .toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.notifications .toggle input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  margin: 0;
+  cursor: pointer;
+}
+.notifications input {
+  padding: 11px 12px;
+}
+.rule-card .toggle {
+  margin: 0;
+}
+.rule-grid,
+.channel-grid,
+.threshold-fields {
+  display: grid;
+  gap: 16px;
+  margin: 17px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.channel-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  margin-top: 24px;
+}
+.threshold-fields {
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 10px;
+  align-items: end;
+}
+.threshold-fields label {
+  margin: 0;
+}
+.rule-action,
+.channel-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.rule-action small,
+.delivery-sent,
+.notifications [role='status'] {
+  color: var(--good);
+  font-weight: 700;
+}
+.delivery-pending {
+  color: var(--warn);
+}
+.delivery-failed {
+  color: var(--danger);
+}
+.delivery-list {
+  max-height: 420px;
+  overflow: auto;
+  margin-top: 12px;
+}
+.delivery-list > div {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.delivery-list p {
+  white-space: pre-line;
+  font-size: 0.93rem;
+  margin: 5px 0;
+}
+.notifications .primary {
+  margin: 0;
+  width: auto;
+}
+.notifications button:disabled {
+  cursor: default;
+}
+@media (max-width: 1210px) {
+  .rule-grid {
+    grid-template-columns: 1fr;
+  }
+  .rule-card {
+    display: grid;
+    grid-template-columns: minmax(186px, 1fr) minmax(230px, 1.25fr) auto;
+    gap: 16px;
+    align-items: center;
+  }
+  .rule-action,
+  .threshold-fields {
+    margin: 0;
+  }
+  .rule-action {
+    display: grid;
+  }
+  .rule-card [role='alert'] {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 970px) {
+  .channel-grid {
+    grid-template-columns: 1fr;
+  }
+  .rule-card {
+    display: block;
+  }
+  .notifications .surface {
+    padding: 16px;
+  }
+  .threshold-fields,
+  .rule-action {
+    margin-top: 14px;
+  }
+  .rule-action {
+    display: flex;
+  }
+}
