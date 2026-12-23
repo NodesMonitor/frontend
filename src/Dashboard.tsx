@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Bot,
+  CircleAlert,
   ChevronRight,
   CircleUserRound,
   Ellipsis,
@@ -28,12 +29,14 @@ import {
 } from './model'
 import { useFleet } from './useFleet'
 import { Overview } from './Overview'
+import { Incidents } from './Incidents'
 import { Editor, Servers, Agents, Groups, type Modal } from './Management'
 import { Dialog } from './ui'
 
 const pages = {
   overview: ['Обзор', LayoutDashboard],
   servers: ['Серверы', Server],
+  incidents: ['Инциденты', CircleAlert],
   groups: ['Группы', Folder],
   agents: ['Агенты', Bot],
   settings: ['Настройки', Settings],
@@ -41,7 +44,7 @@ const pages = {
 } as const
 type Page = keyof typeof pages
 const all = Object.keys(pages) as Page[]
-const primary = all.slice(0, 4)
+const primary = all.filter((p) => p !== 'settings' && p !== 'profile')
 function route() {
   const [name, id] = location.hash.slice(1).split('/')
   return { page: all.includes(name as Page) ? (name as Page) : 'overview', id: id || '' }
@@ -298,7 +301,7 @@ export function Dashboard({
                 {link}
               </small>
             </div>
-            {primary.includes(page) && add}
+            {primary.includes(page) && page !== 'incidents' && add}
           </div>
           {error && (
             <p role="alert">
@@ -360,15 +363,20 @@ export function Dashboard({
               <h2>Подключите первый сервер</h2>
               <p>Добавьте сервер, чтобы увидеть его ресурсы и состояние связи.</p>
             </section>
+          ) : page === 'incidents' ? (
+            <Incidents open={open} />
           ) : page === 'overview' ? (
-            <Overview
-              nodes={nodes}
-              groups={groups}
-              browse={browse}
-              pin={pin}
-              period={period}
-              setPeriod={setPeriod}
-            />
+            <>
+              <Overview
+                nodes={nodes}
+                groups={groups}
+                browse={browse}
+                pin={pin}
+                period={period}
+                setPeriod={setPeriod}
+              />
+              <Incidents open={open} overview />
+            </>
           ) : page === 'agents' ? (
             <Agents nodes={nodes} open={open} />
           ) : (

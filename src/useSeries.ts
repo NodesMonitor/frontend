@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './model'
 
 // Stop pending requests on node/period change. No overlapping refreshes.
-export function useSeries<T>(url: string, revision?: string | null) {
+export function useSeries<T>(url: string, revision?: string | null, interval = 60000) {
   const [result, setResult] = useState<{ url: string; data?: T; failed?: boolean }>()
   const [attempt, retry] = useState(0)
   useEffect(() => {
@@ -16,14 +16,14 @@ export function useSeries<T>(url: string, revision?: string | null) {
       } catch {
         if (!controller.signal.aborted) setResult({ url, failed: true })
       }
-      if (!controller.signal.aborted) timer = window.setTimeout(load, 60000)
+      if (!controller.signal.aborted) timer = window.setTimeout(load, interval)
     }
     load()
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [url, revision, attempt])
+  }, [url, revision, attempt, interval])
   return {
     ...(result?.url === url ? result : {}),
     retry: () => {
