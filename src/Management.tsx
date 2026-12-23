@@ -163,10 +163,13 @@ export function Editor({
                 name="tcp_target"
                 maxLength={260}
                 defaultValue={n?.tcp_target}
-                placeholder="example.org:443"
+                placeholder="IP:порт или [IPv6]:порт"
               />
             </label>
-            <small>Адрес сохранится. TCP-проверки пока отключены.</small>
+            <small>
+              Только публичный IP и порт из списка разрешённых администратором целей. Оставьте поле
+              пустым, чтобы отключить проверку.
+            </small>
           </>
         )}
         {error && <p role="alert">{error}</p>}
