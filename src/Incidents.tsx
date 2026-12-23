@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, CheckCircle2, CircleAlert, ChevronRight } from 'lucide-react'
 import { useSeries } from './useSeries'
-import { uptime } from './model'
+import { incidentDuration } from './model'
 import './incidents.css'
 
 type Incident = {
@@ -67,7 +67,7 @@ export function Incidents({
       ) : !data ? (
         <small>Загружаем события…</small>
       ) : (
-        !data.length && <p>{active ? 'Активных инцидентов нет' : 'Нет записей за этот период'}</p>
+        !data.length && <p>{active ? 'Активных инцидентов нет' : 'В журнале пока нет записей'}</p>
       )}
       {data?.slice(0, size).map((incident) => {
         const { id, source, name, target, started_at, ended_at, detected_at, resolution } = incident
@@ -94,7 +94,7 @@ export function Incidents({
             </span>
             <span className="event-result">
               <b>
-                {ended_at ? resolved : 'Активен'} · {uptime(Math.floor(elapsed / 1000))}
+                {ended_at ? resolved : 'Активен'} · {incidentDuration(elapsed / 1000)}
               </b>
               <small>{stamp(ended_at || detected_at)}</small>
             </span>

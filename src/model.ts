@@ -166,6 +166,13 @@ export function uptime(seconds?: number) {
   )
 }
 
+export function incidentDuration(seconds: number | null) {
+  if (seconds == null) return '—'
+  const whole = Math.round(seconds)
+  const remainder = whole % 60
+  return uptime(whole) + (whole >= 60 && whole < 3600 && remainder ? ' ' + remainder + ' с' : '')
+}
+
 export function percent(n?: number) {
   return n == null ? 'Нет данных' : n.toLocaleString('ru', { maximumFractionDigits: 1 }) + ' %'
 }

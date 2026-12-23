@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Activity, ArrowRight, RadioTower } from 'lucide-react'
-import { type Machine, statuses, uptime } from './model'
+import { type Machine, statuses, incidentDuration as duration } from './model'
 import { useSeries } from './useSeries'
 import './availability.css'
 
@@ -27,7 +27,6 @@ type Report = {
 const periods = { '24h': '24 ч', '7d': '7 дней', '30d': '30 дней', '90d': '90 дней' }
 const label = { heartbeat: 'Heartbeat', tcp: 'TCP' }
 const state = { ...statuses, disabled: 'Отключено' }
-const duration = (v: number | null) => (v == null ? '—' : uptime(Math.round(v)))
 const ratio = (v: number | null) =>
   v == null
     ? 'Нет данных'
@@ -72,15 +71,22 @@ function Timeline({
         {s.intervals.map((part, i) => (
           <span
             key={i}
+            data-state={part.status}
             title={state[part.status] + ' · ' + date(part.start) + ' — ' + date(part.end)}
             style={{
-              left: offset(part.start) + '%',
+              left: 'min(' + offset(part.start) + '%, 100% - 3px)',
               width: offset(part.end) - offset(part.start) + '%',
               background: 'var(--' + (part.status === 'disabled' ? 'unknown' : part.status) + ')',
             }}
           />
         ))}
       </div>
+      {full && (
+        <div className="track-bounds">
+          <small>{date(report.start)}</small>
+          <small>{date(report.end)}</small>
+        </div>
+      )}
       <small>
         Покрытие {ratio(s.coverage)}
         {known && ' · Простой ' + duration(s.downtime_seconds) + ' · Сбоев ' + s.failures}

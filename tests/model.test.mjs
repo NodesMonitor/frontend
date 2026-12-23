@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { uptime, percent, average, filtered, bytes, rate, networkTotal } from '../src/model.ts'
+import { uptime, incidentDuration, percent, average, filtered, bytes, rate, networkTotal } from '../src/model.ts'
+
+test('короткий простой показывается с секундами', () => {
+  assert.equal(incidentDuration(82.85), '1 мин 23 с')
+  assert.equal(incidentDuration(0), '0 с')
+  assert.equal(incidentDuration(null), '—')
+})
 
 test('скорость учитывает фактический интервал, первый замер и отсутствие трафика', () => {
   const counters = { input_bytes: 4096, output_bytes: 0 }

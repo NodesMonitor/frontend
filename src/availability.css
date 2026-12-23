@@ -53,6 +53,7 @@
   font-size: 0.95rem;
 }
 .uptime-track {
+  isolation: isolate;
   position: relative;
   height: 10px;
   border-radius: 6px;
@@ -66,10 +67,19 @@
   min-width: 2px;
   max-width: 100%;
 }
-.uptime-track span:first-child {
+.uptime-track span[data-state='offline'] {
   z-index: 1;
-  right: 0;
-  left: auto !important;
+  min-width: 3px;
+}
+.track-bounds {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.track-bounds small {
+  font-size: .75rem;
 }
 .recovery {
   display: grid;
