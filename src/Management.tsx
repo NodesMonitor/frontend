@@ -23,6 +23,7 @@ import {
 import { Dialog, CopyValue, Badge } from './ui'
 import { Details } from './Details'
 import { Sparks, useSparks } from './Sparks'
+import { Updates } from './Updates'
 
 const narrow = matchMedia('(max-width: 850px)')
 function subscribeWidth(notify: () => void) {
@@ -423,8 +424,9 @@ export function Groups({
 
 export function Agents({ nodes, open }: Pick<FleetProps, 'nodes' | 'open'>) {
   return (
-    <section className="surface agents">
-      {nodes.map((n) => (
+    <Updates
+      nodes={nodes}
+      renderNode={(n) => (
         <button className="agent" key={n.id} onClick={() => open(n.id)}>
           <span>
             <Server />
@@ -438,7 +440,7 @@ export function Agents({ nodes, open }: Pick<FleetProps, 'nodes' | 'open'>) {
           </small>
           <ChevronRight />
         </button>
-      ))}
-    </section>
+      )}
+    />
   )
 }

@@ -1,0 +1,44 @@
+.update-row + .update-row {
+  border-top: 1px solid var(--line);
+}
+.node-updates {
+  padding: 0 20px 20px;
+  overflow-wrap: anywhere;
+}
+.agents > .node-updates {
+  padding-top: 20px;
+}
+.update-actions,
+.update-actions button,
+.update-log summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.update-actions button,
+.update-log summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.update-log summary {
+  font-size: 14px;
+  padding-top: 12px;
+}
+.update-log article {
+  display: grid;
+  gap: 5px;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.node-updates small {
+  color: var(--muted);
+}
+.update-error {
+  color: var(--danger);
+}
+.node-updates label {
+  display: grid;
+  gap: 8px;
+}
