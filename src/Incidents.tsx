@@ -8,7 +8,10 @@ type Incident = {
   id: string
   node_id: string
   name: string
-  source: 'heartbeat' | 'tcp'
+  source: 'heartbeat' | 'tcp' | 'cpu' | 'ram' | 'disk'
+  reading: number | null
+  threshold: number | null
+  hold_minutes: number | null
   target: string
   started_at: string
   detected_at: string
@@ -18,6 +21,15 @@ type Incident = {
 
 function stamp(date: string) {
   return new Date(date).toLocaleString('ru', { dateStyle: 'short', timeStyle: 'medium' })
+}
+
+function description(i: Incident) {
+  if (i.source === 'heartbeat') return 'Потеря сигнала агента'
+  if (i.source === 'tcp') return 'Нет ответа TCP · ' + i.target
+  const label = i.source === 'disk' ? 'Диск ' + i.target : i.source.toUpperCase()
+  const value = i.reading?.toLocaleString('ru', { maximumFractionDigits: 2 })
+  return label + ' · ' + value + ' % при пороге ' + i.threshold + ' %' +
+    (i.hold_minutes ? ' · ' + i.hold_minutes + ' мин' : '')
 }
 
 export function Incidents({
@@ -70,7 +82,7 @@ export function Incidents({
         !data.length && <p>{active ? 'Активных инцидентов нет' : 'В журнале пока нет записей'}</p>
       )}
       {data?.slice(0, size).map((incident) => {
-        const { id, source, name, target, started_at, ended_at, detected_at, resolution } = incident
+        const { id, name, started_at, ended_at, detected_at, resolution } = incident
         const elapsed = Math.max(
           0,
           (ended_at ? Date.parse(ended_at) : Date.now()) - Date.parse(started_at),
@@ -83,9 +95,7 @@ export function Incidents({
             </span>
             <span>
               <b>{name}</b>
-              <small>
-                {source === 'heartbeat' ? 'Потеря сигнала агента' : 'Нет ответа TCP · ' + target}
-              </small>
+              <small>{description(incident)}</small>
               {!overview && (
                 <small>
                   Начало {stamp(started_at)} · Обнаружено {stamp(detected_at)}
