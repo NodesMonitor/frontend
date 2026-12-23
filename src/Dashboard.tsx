@@ -30,6 +30,7 @@ import {
   type Sort,
 } from './model'
 import { useFleet } from './useFleet'
+import { useSeries } from './useSeries'
 import { Overview } from './Overview'
 import { Incidents } from './Incidents'
 import { Availability } from './Availability'
@@ -130,6 +131,11 @@ export function Dashboard({
   brand: ReactNode
 }) {
   const { nodes, groups, connection, error, refresh, loaded } = useFleet()
+  const { data: active } = useSeries<{ total: number }>(
+    '/api/incidents/active-count',
+    undefined,
+    10000,
+  )
   const [{ page, id }, setRoute] = useState(route)
   const [filter, setFilter] = useState<Filter>({})
   const [compact, collapse] = useState(localStorage.getItem('compact') === 'true')
@@ -240,6 +246,11 @@ export function Dashboard({
         <Icon />
         <span>{label}</span>
         {p === 'servers' && loaded && <small>{nodes.length}</small>}
+        {p === 'incidents' && (
+          <span className="active-count" role="status" aria-live="polite">
+            {active?.total ? <b title="Активные инциденты">{active.total}</b> : null}
+          </span>
+        )}
       </button>
     )
   }
