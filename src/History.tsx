@@ -26,6 +26,8 @@ const agentCharts = {
   cpu: { label: 'CPU от одного ядра', lines: ['agent_cpu'] },
   rss: { label: 'Память RSS', lines: ['agent_rss'] },
   traffic: { label: 'Трафик контейнера', lines: ['agent_rx', 'agent_tx'] },
+  buffer: { label: 'Буфер на диске', lines: ['buffer_bytes'] },
+  backlog: { label: 'Пакеты в очереди', lines: ['buffer_samples'] },
 }
 const names: Record<string, string> = {
   cpu: 'Загрузка CPU',
@@ -43,6 +45,8 @@ const names: Record<string, string> = {
   agent_rss: 'RSS',
   agent_rx: 'Приём',
   agent_tx: 'Передача',
+  buffer_bytes: 'Занято в буфере',
+  buffer_samples: 'Пакетов в очереди',
 }
 type Chart = keyof typeof charts
 type Range = keyof typeof ranges
@@ -50,7 +54,8 @@ const colors = ['var(--accent)', 'var(--aqua)', 'var(--third-line)']
 
 function format(metric: string, n: number) {
   if (metric.startsWith('load')) return n.toLocaleString('ru', { maximumFractionDigits: 2 })
-  if (metric === 'agent_rss') return bytes(n)
+  if (metric === 'agent_rss' || metric === 'buffer_bytes') return bytes(n)
+  if (metric === 'buffer_samples') return n.toLocaleString('ru', { maximumFractionDigits: 2 })
   if (['cpu', 'ram', 'swap', 'disk', 'agent_cpu'].includes(metric))
     return n.toLocaleString('ru', { maximumFractionDigits: metric === 'agent_cpu' ? 4 : 2 }) + ' %'
   return bytes(n) + '/с'
