@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Bot,
+  Activity,
   CircleAlert,
   ChevronRight,
   CircleUserRound,
@@ -30,6 +31,7 @@ import {
 import { useFleet } from './useFleet'
 import { Overview } from './Overview'
 import { Incidents } from './Incidents'
+import { Availability } from './Availability'
 import { Editor, Servers, Agents, Groups, type Modal } from './Management'
 import { Dialog } from './ui'
 
@@ -37,6 +39,7 @@ const pages = {
   overview: ['Обзор', LayoutDashboard],
   servers: ['Серверы', Server],
   incidents: ['Инциденты', CircleAlert],
+  availability: ['Доступность', Activity],
   groups: ['Группы', Folder],
   agents: ['Агенты', Bot],
   settings: ['Настройки', Settings],
@@ -44,7 +47,7 @@ const pages = {
 } as const
 type Page = keyof typeof pages
 const all = Object.keys(pages) as Page[]
-const primary = all.filter((p) => p !== 'settings' && p !== 'profile')
+const primary: Page[] = all.filter((p) => p !== 'settings' && p !== 'profile')
 function route() {
   const [name, id] = location.hash.slice(1).split('/')
   return { page: all.includes(name as Page) ? (name as Page) : 'overview', id: id || '' }
@@ -301,7 +304,7 @@ export function Dashboard({
                 {link}
               </small>
             </div>
-            {primary.includes(page) && page !== 'incidents' && add}
+            {primary.includes(page) && page !== 'incidents' && page !== 'availability' && add}
           </div>
           {error && (
             <p role="alert">
@@ -363,6 +366,8 @@ export function Dashboard({
               <h2>Подключите первый сервер</h2>
               <p>Добавьте сервер, чтобы увидеть его ресурсы и состояние связи.</p>
             </section>
+          ) : page === 'availability' ? (
+            <Availability nodes={nodes} open={open} />
           ) : page === 'incidents' ? (
             <Incidents open={open} />
           ) : page === 'overview' ? (

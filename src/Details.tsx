@@ -13,6 +13,7 @@ import { percent, ram as memory, uptime, type Machine } from './model'
 import { Badge, Favorite } from './ui'
 import { ResourcePanel, Resources } from './Resources'
 import { History } from './History'
+import { SignalSummary } from './Availability'
 
 function Metric({
   icon,
@@ -83,7 +84,7 @@ export function Details({
           Удалить
         </button>
       </div>
-      {node.tcp_target && <p className="tcp">Цель TCP · {node.tcp_target} · проверка отключена</p>}
+      {!s && node.tcp_target && <SignalSummary node={node} />}
       {!s && status === 'unknown' && <p>Нет наблюдений</p>}
       {!s && status !== 'unknown' && (
         <div className="empty">
@@ -125,6 +126,7 @@ export function Details({
               note={new Date(data.received_at!).toLocaleDateString('ru')}
             />
           </div>
+          <SignalSummary node={node} />
           <History id={node.id} received={node.received_at} />
           {s.has_resources ? (
             <ResourcePanel id={node.id} received={node.received_at} />

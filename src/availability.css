@@ -1,0 +1,118 @@
+.availability .surface {
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.uptime-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.uptime-totals strong {
+  display: block;
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
+  margin: 12px 0 5px;
+}
+.uptime-key,
+.uptime-key small,
+.source-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.uptime-key {
+  gap: 8px 18px;
+  margin: 6px 0 18px;
+}
+.uptime-key i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.node-jump {
+  padding: 4px 0;
+  font-size: 1.17rem;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-align: left;
+  color: var(--accent);
+}
+.signal-summary {
+  margin: 20px 0;
+}
+.source-line {
+  margin-top: 14px;
+}
+.source-heading span {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.source-heading strong {
+  margin-left: auto;
+  font-size: 0.95rem;
+}
+.uptime-track {
+  position: relative;
+  height: 10px;
+  border-radius: 6px;
+  background: var(--line);
+  margin: 7px 0;
+  overflow: hidden;
+}
+.uptime-track span {
+  position: absolute;
+  height: 100%;
+  min-width: 2px;
+  max-width: 100%;
+}
+.uptime-track span:first-child {
+  z-index: 1;
+  right: 0;
+  left: auto !important;
+}
+.recovery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  background: var(--bg);
+  border-radius: 14px;
+  margin: 14px 0 0;
+  padding: 14px 16px;
+}
+.recovery dt {
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+.recovery dd {
+  margin: 6px 0 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.endpoint {
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 970px) {
+  .recovery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .availability .surface {
+    padding: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .uptime-totals {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .availability .segmented button {
+    padding: 7px 9px;
+  }
+  .availability .segmented {
+    flex-wrap: wrap;
+  }
+  .uptime-totals strong {
+    font-size: 1.45rem;
+  }
+}
