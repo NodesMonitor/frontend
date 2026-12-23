@@ -28,8 +28,15 @@ function description(i: Incident) {
   if (i.source === 'tcp') return 'Нет ответа TCP · ' + i.target
   const label = i.source === 'disk' ? 'Диск ' + i.target : i.source.toUpperCase()
   const value = i.reading?.toLocaleString('ru', { maximumFractionDigits: 2 })
-  return label + ' · ' + value + ' % при пороге ' + i.threshold + ' %' +
+  return (
+    label +
+    ' · ' +
+    value +
+    ' % при пороге ' +
+    i.threshold +
+    ' %' +
     (i.hold_minutes ? ' · ' + i.hold_minutes + ' мин' : '')
+  )
 }
 
 export function Incidents({
