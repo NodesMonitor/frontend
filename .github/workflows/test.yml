@@ -1,0 +1,12 @@
+name: Frontend
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests, typecheck and build the web image
+        run: docker build -t nodemonitor-frontend:test .
