@@ -3,7 +3,6 @@ import {
   ChevronRight,
   Ellipsis,
   Layers,
-  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -11,7 +10,9 @@ import {
   Server,
 } from 'lucide-react'
 import { api } from '../shared/api/client'
-import { periods, type Period, type User } from '../entities/fleet/model'
+import { Settings } from '../pages/settings/Settings'
+import { Profile } from '../pages/profile/Profile'
+import type { User } from '../entities/fleet/model'
 import { useNavigation } from './useNavigation'
 import { usePreferences } from './usePreferences'
 import { useManagement } from '../features/management/useManagement'
@@ -157,48 +158,15 @@ export function Dashboard({
           )}
           {issue && !modal && <p role="alert">{issue}</p>}
           {page === 'settings' ? (
-            <section className="surface preferences">
-              <h2>Интерфейс</h2>
-              <div>Светлая или тёмная тема{theme}</div>
-              <div>
-                Свёрнутое меню на компьютере
-                <input
-                  aria-label="Свёрнутое меню"
-                  type="checkbox"
-                  checked={compact}
-                  onChange={(e) => collapse(e.target.checked)}
-                />
-              </div>
-              <div>
-                Период на обзоре
-                <select
-                  aria-label="Период"
-                  value={period}
-                  onChange={(e) => setPeriod(e.target.value as Period)}
-                >
-                  {Object.entries(periods).map(([v, label]) => (
-                    <option key={v} value={v}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <small>Настройки хранятся в этом браузере.</small>
-            </section>
+            <Settings
+              compact={compact}
+              collapse={collapse}
+              period={period}
+              setPeriod={setPeriod}
+              theme={theme}
+            />
           ) : page === 'profile' ? (
-            <section className="surface preferences">
-              <h2>Учётная запись</h2>
-              <div>
-                Логин<b>{user.login}</b>
-              </div>
-              <div>
-                Проект<b>{user.project}</b>
-              </div>
-              <button className="secondary" onClick={signout}>
-                <LogOut />
-                Выйти
-              </button>
-            </section>
+            <Profile user={user} signout={signout} />
           ) : page === 'notifications' ? (
             <Notifications />
           ) : !loaded ? (
