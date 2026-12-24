@@ -10,6 +10,7 @@ import {
   Server,
 } from 'lucide-react'
 import { api } from '../shared/api/client'
+import { Help } from '../pages/help/Help'
 import { Settings } from '../pages/settings/Settings'
 import { Profile } from '../pages/profile/Profile'
 import type { User } from '../entities/fleet/model'
@@ -158,7 +159,9 @@ export function Dashboard({
             </p>
           )}
           {issue && !modal && <p role="alert">{issue}</p>}
-          {page === 'settings' ? (
+          {page === 'help' ? (
+            <Help />
+          ) : page === 'settings' ? (
             <Settings
               project={project}
               setProject={setProject}

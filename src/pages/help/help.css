@@ -1,0 +1,26 @@
+.help {
+  max-width: 760px;
+  padding: clamp(16px, 3vw, 28px);
+}
+.help input {
+  margin: 20px 0 12px;
+}
+.help details {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.help details:last-child {
+  border: none;
+  padding-bottom: 0;
+}
+.help summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.help p {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.help a {
+  color: var(--accent);
+}
