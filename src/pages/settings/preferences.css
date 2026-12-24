@@ -14,3 +14,15 @@
   height: 21px;
   accent-color: var(--accent);
 }
+.project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 20vw;
+}
+.rail {
+  overflow-y: auto;
+}
+.account-grid form label {
+  margin: 0;
+}

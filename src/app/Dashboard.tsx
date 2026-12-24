@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import {
   ChevronRight,
   Ellipsis,
@@ -42,6 +42,7 @@ export function Dashboard({
   theme: ReactNode
   brand: ReactNode
 }) {
+  const [project, setProject] = useState(user.project)
   const { nodes, groups, connection, error, refresh, loaded } = useFleet()
   const { data: active } = useSeries<{ total: number }>(
     '/api/incidents/active-count',
@@ -121,7 +122,7 @@ export function Dashboard({
             <Layers />
             <small>Проект</small>
             <ChevronRight />
-            {user.project}
+            <span className="project-name" title={project}>{project}</span>
           </div>
           <div className="mobile-logo">{brand}</div>
           <button className="quick" aria-label="Быстрый переход" onClick={() => search(true)}>
@@ -159,6 +160,10 @@ export function Dashboard({
           {issue && !modal && <p role="alert">{issue}</p>}
           {page === 'settings' ? (
             <Settings
+              project={project}
+              setProject={setProject}
+              sort={sort}
+              setSort={setSort}
               compact={compact}
               collapse={collapse}
               period={period}
@@ -166,7 +171,7 @@ export function Dashboard({
               theme={theme}
             />
           ) : page === 'profile' ? (
-            <Profile user={user} signout={signout} />
+            <Profile user={{ ...user, project }} signout={signout} />
           ) : page === 'notifications' ? (
             <Notifications />
           ) : !loaded ? (

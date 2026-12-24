@@ -25,6 +25,6 @@ export type Page = keyof typeof pages
 export const all = Object.keys(pages) as Page[]
 export const primary: Page[] = all.filter((p) => p !== 'settings' && p !== 'profile')
 export function route() {
-  const [name, id] = location.hash.slice(1).split('/')
+  const [name, id] = (location.hash.slice(1) || localStorage.getItem('landing') || 'overview').split('/')
   return { page: all.includes(name as Page) ? (name as Page) : 'overview', id: id || '' }
 }
