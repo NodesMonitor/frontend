@@ -1,0 +1,25 @@
+.account-grid {
+  display: grid;
+  gap: 16px;
+  max-width: 620px;
+  overflow-wrap: anywhere;
+}
+.account-grid form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.account-grid .preferences input:not([type='checkbox']) {
+  width: 100%;
+  height: 46px;
+}
+.account-grid .preferences div {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.account-grid .preferences select {
+  max-width: 100%;
+}
+.account-grid p {
+  margin: 0;
+}
