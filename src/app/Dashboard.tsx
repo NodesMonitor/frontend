@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import {
   ChevronRight,
   Ellipsis,
@@ -11,28 +11,23 @@ import {
   Server,
 } from 'lucide-react'
 import { api } from '../shared/api/client'
-import {
-  periods,
-  type Enrollment,
-  type User,
-  type Period,
-  type Machine,
-  type Filter,
-  type Sort,
-} from '../entities/fleet/model'
+import { periods, type Period, type User } from '../entities/fleet/model'
+import { useNavigation } from './useNavigation'
+import { usePreferences } from './usePreferences'
+import { useManagement } from '../features/management/useManagement'
 import { useFleet } from '../entities/fleet/useFleet'
 import { useSeries } from '../shared/hooks/useSeries'
 import { Overview } from '../pages/overview/Overview'
 import { Incidents } from '../pages/incidents/Incidents'
 import { Availability } from '../pages/availability/Availability'
 import { Notifications } from '../pages/notifications/Notifications'
-import { Editor, type Modal } from '../features/management/Editor'
+import { Editor } from '../features/management/Editor'
 import { Servers } from '../pages/servers/Servers'
 import { Agents } from '../pages/agents/Agents'
 import { Groups } from '../pages/groups/Groups'
 import { Dialog } from '../shared/ui'
 
-import { pages, type Page, primary, route, all } from './navigation'
+import { pages, type Page, primary, all } from './navigation'
 import { Commands } from './Commands'
 
 export function Dashboard({
@@ -52,90 +47,11 @@ export function Dashboard({
     undefined,
     10000,
   )
-  const [{ page, id }, setRoute] = useState(route)
-  const [filter, setFilter] = useState<Filter>({})
-  const [compact, collapse] = useState(localStorage.getItem('compact') === 'true')
-  const [period, setPeriod] = useState<Period>(() => {
-    const p = localStorage.getItem('period')
-    return Object.hasOwn(periods, p || '') ? (p as Period) : '1h'
-  })
-  const [sort, setSort] = useState<Sort>((localStorage.getItem('sort') || 'recent') as Sort)
-  const [modal, edit] = useState<Modal>()
-  const [commands, search] = useState(false)
-  const [more, setMore] = useState(false)
-  const [issue, message] = useState('')
-  const [busy, working] = useState(false)
-  useEffect(() => {
-    localStorage.setItem('compact', String(compact))
-    localStorage.setItem('period', period)
-    localStorage.setItem('sort', sort)
-  }, [compact, period, sort])
-  useEffect(() => {
-    const sync = () => {
-      setRoute(route())
-      setMore(false)
-      search(false)
-      edit(undefined)
-      message('')
-    }
-    const keys = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.code === 'KeyK') {
-        e.preventDefault()
-        if (!document.querySelector('dialog[open]')) search(true)
-      }
-    }
-    window.addEventListener('keydown', keys)
-    window.addEventListener('hashchange', sync)
-    return () => {
-      window.removeEventListener('hashchange', sync)
-      window.removeEventListener('keydown', keys)
-    }
-  }, [])
-  useEffect(() => {
-    document.title = pages[page][0] + ' · NodeMonitor'
-  }, [page])
-  function go(p: Page, node = '') {
-    search(false)
-    setMore(false)
-    message('')
-    location.hash = p + (node ? '/' + node : '')
-  }
-  function browse(f: Filter = {}, node = '') {
-    setFilter(f)
-    go('servers', node)
-  }
-  function open(node: string) {
-    browse({}, node)
-  }
-  function show(m: Modal) {
-    message('')
-    edit(m)
-  }
-  function close() {
-    if (busy) return
-    if (modal?.kind === 'token') open(modal.enrollment.id)
-    message('')
-    edit(undefined)
-  }
-  async function save(url: string, data: object) {
-    if (busy) return
-    message('')
-    working(true)
-    try {
-      const result = await api<Enrollment>(url, data)
-      if (result.token) edit({ kind: 'token', enrollment: result })
-      else {
-        if (modal?.kind === 'delete') browse()
-        if (modal?.kind === 'edit' && modal.node) open(modal.node.id)
-        edit(undefined)
-      }
-      await refresh()
-    } catch (err) {
-      message((err as Error).message)
-    } finally {
-      working(false)
-    }
-  }
+  const { compact, collapse, period, setPeriod, sort, setSort } = usePreferences()
+  const { page, id, go, browse, open, filter, setFilter, commands, search, more, setMore } =
+    useNavigation()
+  const { modal, show, close, save, busy, issue, message, pin, action } =
+    useManagement(refresh, browse, open)
   async function signout() {
     try {
       await api('/api/logout', {})
@@ -144,9 +60,6 @@ export function Dashboard({
     } catch {
       message('Не удалось выйти. Повторите попытку.')
     }
-  }
-  function pin(n: Machine) {
-    save('/api/nodes/' + n.id + '/pin', { pinned: !n.pinned })
   }
   function nav(p: Page) {
     const [label, Icon] = pages[p]
@@ -332,18 +245,7 @@ export function Dashboard({
               setFilter={setFilter}
               sort={sort}
               setSort={setSort}
-              action={(node, kind) => {
-                if (kind === 'edit' || kind === 'delete' || kind === 'tcp') show({ node, kind })
-                else if (kind === 'pin') pin(node)
-                else
-                  save(
-                    '/api/nodes/' +
-                      node.id +
-                      '/' +
-                      (kind === 'revoke' ? 'revoke?token_only=true' : kind),
-                    {},
-                  )
-              }}
+              action={action}
             />
           )}
         </main>
