@@ -3,10 +3,11 @@ import { type Machine } from '../../entities/fleet/model'
 import { Badge } from '../../entities/fleet/indicators'
 import { Updates } from '../../features/updates/Updates'
 
-export function Agents({ nodes, open }: { nodes: Machine[]; open: (id: string) => void }) {
+export function Agents({ nodes, open, refresh }: { refresh: () => void; nodes: Machine[]; open: (id: string) => void }) {
   return (
     <Updates
       nodes={nodes}
+      refreshNodes={refresh}
       renderNode={(n) => (
         <button className="agent" key={n.id} onClick={() => open(n.id)}>
           <span>

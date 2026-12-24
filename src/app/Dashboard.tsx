@@ -207,7 +207,7 @@ export function Dashboard({
               <Incidents open={open} overview />
             </>
           ) : page === 'agents' ? (
-            <Agents nodes={nodes} open={open} />
+            <Agents nodes={nodes} refresh={refresh} open={open} />
           ) : (
             <Servers
               nodes={nodes}

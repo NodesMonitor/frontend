@@ -25,6 +25,7 @@ export type Enrollment = {
   endpoint: string
   command?: string
   manual_command?: string
+  rotation?: boolean
 }
 export type Counters = {
   input_bytes: number

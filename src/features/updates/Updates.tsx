@@ -1,3 +1,4 @@
+import { Credentials } from './Credentials'
 import { type ReactNode, useState } from 'react'
 import { ArrowUpCircle, History } from 'lucide-react'
 import { api } from '../../shared/api/client'
@@ -229,8 +230,10 @@ function NodeUpdates({
 export function Updates({
   nodes,
   renderNode,
+  refreshNodes,
 }: {
   nodes: Machine[]
+  refreshNodes: () => void
   renderNode: (n: Machine) => ReactNode
 }) {
   const { data, failed, retry } = useSeries<Report>(base, undefined, 5000)
@@ -248,6 +251,7 @@ export function Updates({
       {nodes.map((n) => (
         <div key={n.id} className="update-row">
           {renderNode(n)}
+          <Credentials node={n} refresh={refreshNodes} />
           {data && <NodeUpdates node={n} report={data} refresh={retry} />}
         </div>
       ))}
