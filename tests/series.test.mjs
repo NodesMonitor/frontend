@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { paths, bucketAt } from '../src/series.ts'
+import { paths, bucketAt } from '../src/shared/charts/series.ts'
 
 test('пропуск разрывает график, нулевой и одиночный замеры остаются', () => {
   const lines = paths([null, 0, 10, null, 5], 10, 100, 30)

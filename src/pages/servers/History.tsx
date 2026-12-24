@@ -1,9 +1,9 @@
 import { useId, useState, type PointerEvent } from 'react'
 import { ChartSpline } from 'lucide-react'
-import { bytes, periods } from './model'
-import { bucketAt, paths, type Series, type Timeline } from './series'
-import { useSeries } from './useSeries'
-import './history.css'
+import { bytes } from '../../shared/format'
+import { periods } from '../../entities/fleet/model'
+import { bucketAt, paths, type Series, type Timeline } from '../../shared/charts/series'
+import { useSeries } from '../../shared/hooks/useSeries'
 
 const ranges = {
   ...periods,

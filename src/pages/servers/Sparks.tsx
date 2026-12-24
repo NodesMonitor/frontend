@@ -1,7 +1,7 @@
-import { paths } from './series'
-import { useSeries } from './useSeries'
-import { percent, ram, type Machine } from './model'
-import './sparks.css'
+import { paths } from '../../shared/charts/series'
+import { useSeries } from '../../shared/hooks/useSeries'
+import { percent } from '../../shared/format'
+import { ram, type Machine } from '../../entities/fleet/model'
 
 type Values = (number | null)[]
 type Spark = { cpu: Values; ram: Values }

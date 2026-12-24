@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, CheckCircle2, CircleAlert, ChevronRight } from 'lucide-react'
-import { useSeries } from './useSeries'
-import { incidentDuration } from './model'
-import './incidents.css'
+import { useSeries } from '../../shared/hooks/useSeries'
+import { incidentDuration } from '../../shared/format'
 
 type Incident = {
   id: string

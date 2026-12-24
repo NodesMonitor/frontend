@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Cpu, HardDrive, MemoryStick, Send, History, BellRing } from 'lucide-react'
-import { api } from './model'
-import { useSeries } from './useSeries'
-import './notifications.css'
+import { api } from '../../shared/api/client'
+import { useSeries } from '../../shared/hooks/useSeries'
 
 const metrics = {
   cpu: ['CPU', Cpu],

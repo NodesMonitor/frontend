@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { uptime, incidentDuration, percent, average, filtered, bytes, rate, networkTotal } from '../src/model.ts'
+import { uptime, incidentDuration, percent, bytes } from '../src/shared/format.ts'
+import { average, filtered, rate, networkTotal } from '../src/entities/fleet/model.ts'
 
 test('короткий простой показывается с секундами', () => {
   assert.equal(incidentDuration(82.85), '1 мин 23 с')

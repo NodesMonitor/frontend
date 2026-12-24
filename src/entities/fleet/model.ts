@@ -77,17 +77,6 @@ export type Sample = {
   }
 }
 
-export function bytes(value?: number) {
-  if (value == null) return 'Нет данных'
-  const units = ['Б', 'КиБ', 'МиБ', 'ГиБ', 'ТиБ', 'ПиБ', 'ЭиБ']
-  let unit = 0
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024
-    unit++
-  }
-  return value.toLocaleString('ru', { maximumFractionDigits: 2 }) + ' ' + units[unit]
-}
-
 export function rate(c: Counters, direction: 'input' | 'output') {
   const delta = direction === 'input' ? c.input_delta_bytes : c.output_delta_bytes
   return c.elapsed_ms && delta != null ? (delta * 1000) / c.elapsed_ms : undefined
@@ -165,50 +154,4 @@ export function filtered(nodes: Machine[], f: Filter, sort: Sort) {
     if (sort === 'status') return weight[a.status] - weight[b.status]
     return value(b) - value(a)
   })
-}
-
-export function uptime(seconds?: number) {
-  if (seconds == null) return 'Нет данных'
-  if (seconds < 60) return seconds + ' с'
-  const days = Math.floor(seconds / 86400)
-  const hours = Math.floor(seconds / 3600) % 24
-  return (
-    (days ? days + ' д ' : '') +
-    (days || hours ? hours + ' ч ' : '') +
-    (Math.floor(seconds / 60) % 60) +
-    ' мин'
-  )
-}
-
-export function incidentDuration(seconds: number | null) {
-  if (seconds == null) return '—'
-  const whole = Math.round(seconds)
-  const remainder = whole % 60
-  return uptime(whole) + (whole >= 60 && whole < 3600 && remainder ? ' ' + remainder + ' с' : '')
-}
-
-export function percent(n?: number) {
-  return n == null ? 'Нет данных' : n.toLocaleString('ru', { maximumFractionDigits: 1 }) + ' %'
-}
-
-export async function api<T>(url: string, data?: object, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(
-    url,
-    data
-      ? {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-NM-Request': '1' },
-          body: JSON.stringify(data),
-        }
-      : { signal },
-  )
-  if (!res.ok) {
-    if (res.status === 401 && url !== '/api/login') window.dispatchEvent(new Event('expired'))
-    const error = await res.json().catch(() => null)
-    throw Error(
-      error?.detail ||
-        (res.status === 429 ? 'Слишком много попыток. Подождите минуту.' : 'Сервис недоступен'),
-    )
-  }
-  return res.json()
 }

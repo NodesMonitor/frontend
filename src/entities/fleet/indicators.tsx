@@ -1,0 +1,20 @@
+import { Star } from 'lucide-react'
+import { statuses, type Status, type Machine } from './model'
+
+export function Badge({ status }: { status: Status }) {
+  return <span className={'badge ' + status}>{statuses[status]}</span>
+}
+export function Favorite({ node, toggle }: { node: Machine; toggle: () => void }) {
+  const title = node.pinned ? 'Открепить сервер' : 'Закрепить сервер'
+  return (
+    <button
+      className={'icon star ' + (node.pinned ? 'pinned' : '')}
+      aria-label={title}
+      aria-pressed={node.pinned}
+      title={title}
+      onClick={toggle}
+    >
+      <Star fill={node.pinned ? 'currentColor' : 'none'} />
+    </button>
+  )
+}

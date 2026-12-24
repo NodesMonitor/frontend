@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { api, type Snapshot, type Group, type Machine, type NodeInfo } from './model'
+import { api } from '../../shared/api/client'
+import { type Snapshot, type Group, type Machine, type NodeInfo } from './model'
 
 export function useFleet() {
   const [catalog, setCatalog] = useState<{ nodes: NodeInfo[]; groups: Group[] }>()

@@ -1,8 +1,6 @@
-import { useState } from 'react'
-import { Activity, ArrowRight, RadioTower } from 'lucide-react'
-import { type Machine, statuses, incidentDuration as duration } from './model'
-import { useSeries } from './useSeries'
-import './availability.css'
+import { type Machine, statuses } from '../fleet/model'
+import { incidentDuration as duration } from '../../shared/format'
+import { useSeries } from '../../shared/hooks/useSeries'
 
 type Status = keyof typeof statuses | 'disabled'
 type Stats = {
@@ -18,17 +16,17 @@ type Stats = {
   intervals: { start: string; end: string; status: Status }[]
 }
 type Source = 'heartbeat' | 'tcp'
-type Report = {
+export type Report = {
   start: string
   end: string
   fleet: Record<Source, Stats>
   nodes: Record<string, Record<Source, Stats>>
   targets?: Record<string, Record<string, Stats>>
 }
-const periods = { '24h': '24 ч', '7d': '7 дней', '30d': '30 дней', '90d': '90 дней' }
-const label = { heartbeat: 'Heartbeat', tcp: 'TCP' }
-const state = { ...statuses, disabled: 'Отключено' }
-const ratio = (v: number | null) =>
+export const periods = { '24h': '24 ч', '7d': '7 дней', '30d': '30 дней', '90d': '90 дней' }
+export const label = { heartbeat: 'Heartbeat', tcp: 'TCP' }
+export const state = { ...statuses, disabled: 'Отключено' }
+export const ratio = (v: number | null) =>
   v == null
     ? 'Нет данных'
     : v > 0 && v < 0.01
@@ -126,7 +124,7 @@ function Timeline({
   )
 }
 
-function Signals({
+export function Signals({
   report,
   node,
   full = false,
@@ -209,116 +207,5 @@ export function SignalSummary({ node }: { node: Machine }) {
         <small>Загружаем интервалы…</small>
       )}
     </section>
-  )
-}
-
-export function Availability({
-  nodes,
-  open,
-  configure,
-}: {
-  nodes: Machine[]
-  open: (id: string) => void
-  configure: (node?: Machine) => void
-}) {
-  const [period, choose] = useState(() => {
-    const saved = localStorage.getItem('availabilityPeriod') || ''
-    return Object.hasOwn(periods, saved) ? saved : '24h'
-  })
-  const { data, failed, retry } = useSeries<Report>(
-    '/metrics/availability?period=' + period,
-    undefined,
-    10000,
-  )
-  return (
-    <div className="availability">
-      <div className="section-head">
-        <h2>По всему проекту</h2>
-        <div className="segmented" aria-label="Период доступности">
-          {Object.entries(periods).map(([v, text]) => (
-            <button
-              key={v}
-              aria-pressed={period === v}
-              onClick={() => {
-                choose(v)
-                localStorage.setItem('availabilityPeriod', v)
-              }}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
-      </div>
-      {failed ? (
-        <p role="alert">
-          Статистика недоступна <button onClick={retry}>Повторить</button>
-        </p>
-      ) : !data ? (
-        <p>Загружаем интервалы…</p>
-      ) : (
-        <>
-          <div className="uptime-totals">
-            {(['heartbeat', 'tcp'] as const).map((k) => {
-              const s = data.fleet[k]
-              const empty = k === 'tcp' && !nodes.some((n) => n.tcp_target)
-              return (
-                <section className="surface" key={k}>
-                  <div className="card-title">
-                    <span className="glyph">
-                      {k === 'heartbeat' ? <Activity /> : <RadioTower />}
-                    </span>
-                    {label[k]}
-                  </div>
-                  {empty && (
-                    <>
-                      <strong className="tcp-empty">TCP-проверка не настроена</strong>
-                      <button className="secondary" onClick={() => configure()}>
-                        Настроить
-                      </button>
-                    </>
-                  )}
-                  {(!empty || s.availability != null) && (
-                    <>
-                      <strong>{ratio(s.availability)}</strong>
-                      <small>
-                        Покрытие {ratio(s.coverage)}
-                        {s.availability != null && ' · Сбоев ' + s.failures}
-                      </small>
-                    </>
-                  )}
-                </section>
-              )
-            })}
-          </div>
-          <div className="uptime-key">
-            {(['online', 'unstable', 'offline', 'unknown'] as const).map((k) => (
-              <small key={k}>
-                <i style={{ background: 'var(--' + k + ')' }} />
-                {state[k]}
-              </small>
-            ))}
-          </div>
-          {nodes.map((node) => (
-            <section className="surface" key={node.id}>
-              <div className="tcp-action-row">
-                <button className="node-jump" onClick={() => open(node.id)}>
-                  {node.name}
-                  <ArrowRight />
-                </button>
-                <button className="secondary" onClick={() => configure(node)}>
-                  Настроить TCP
-                </button>
-              </div>
-              <Signals node={node} report={data} full />
-            </section>
-          ))}
-          <small>
-            Покрытие показывает, какую часть периода удалось наблюдать. Доступность рассчитана
-            только за это время. Для проекта учитывается длительность наблюдений каждого сервера.
-            Если недоступен хотя бы один порт, сервер считается недоступным по TCP.
-          </small>
-        </>
-      )}
-    </div>
   )
 }

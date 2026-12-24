@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { RadioTower } from 'lucide-react'
-import { type Machine } from './model'
-import { Dialog } from './ui'
-import './tcp.css'
+import { type Machine } from '../../entities/fleet/model'
+import { Dialog } from '../../shared/ui'
 
 type Props = {
   node: Machine

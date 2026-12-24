@@ -1,26 +1,17 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  Bot,
-  Bell,
-  Activity,
-  CircleAlert,
   ChevronRight,
-  CircleUserRound,
   Ellipsis,
-  Folder,
   Layers,
-  LayoutDashboard,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Search,
   Server,
-  Settings,
 } from 'lucide-react'
+import { api } from '../shared/api/client'
 import {
-  api,
-  matches,
   periods,
   type Enrollment,
   type User,
@@ -28,96 +19,21 @@ import {
   type Machine,
   type Filter,
   type Sort,
-} from './model'
-import { useFleet } from './useFleet'
-import { useSeries } from './useSeries'
-import { Overview } from './Overview'
-import { Incidents } from './Incidents'
-import { Availability } from './Availability'
-import { Notifications } from './Notifications'
-import { Editor, Servers, Agents, Groups, type Modal } from './Management'
-import { Dialog } from './ui'
+} from '../entities/fleet/model'
+import { useFleet } from '../entities/fleet/useFleet'
+import { useSeries } from '../shared/hooks/useSeries'
+import { Overview } from '../pages/overview/Overview'
+import { Incidents } from '../pages/incidents/Incidents'
+import { Availability } from '../pages/availability/Availability'
+import { Notifications } from '../pages/notifications/Notifications'
+import { Editor, type Modal } from '../features/management/Editor'
+import { Servers } from '../pages/servers/Servers'
+import { Agents } from '../pages/agents/Agents'
+import { Groups } from '../pages/groups/Groups'
+import { Dialog } from '../shared/ui'
 
-const pages = {
-  overview: ['Обзор', LayoutDashboard],
-  servers: ['Серверы', Server],
-  incidents: ['Инциденты', CircleAlert],
-  availability: ['Доступность', Activity],
-  notifications: ['Уведомления', Bell],
-  groups: ['Группы', Folder],
-  agents: ['Агенты', Bot],
-  settings: ['Настройки', Settings],
-  profile: ['Профиль', CircleUserRound],
-} as const
-type Page = keyof typeof pages
-const all = Object.keys(pages) as Page[]
-const primary: Page[] = all.filter((p) => p !== 'settings' && p !== 'profile')
-function route() {
-  const [name, id] = location.hash.slice(1).split('/')
-  return { page: all.includes(name as Page) ? (name as Page) : 'overview', id: id || '' }
-}
-
-function Commands({
-  nodes,
-  close,
-  run,
-}: {
-  nodes: Machine[]
-  close: () => void
-  run: (p: Page | 'add', id?: string) => void
-}) {
-  const [q, setQ] = useState('')
-  const [index, focus] = useState(0)
-  const options = [
-    ...nodes
-      .filter((n) => matches(n, q))
-      .map((n) => ({ label: n.name, note: n.ip || n.group_name, go: () => run('servers', n.id) })),
-    ...[
-      ...all.map((p) => ({ label: pages[p][0], note: 'Раздел', go: () => run(p) })),
-      { label: 'Добавить сервер', note: 'Действие', go: () => run('add') },
-    ].filter((x) => x.label.toLowerCase().includes(q.trim().toLowerCase())),
-  ].slice(0, 25)
-  useEffect(() => {
-    document.querySelector('.command-list .chosen')?.scrollIntoView({ block: 'nearest' })
-  }, [index])
-  return (
-    <Dialog close={close}>
-      <h2 id="modal-heading">Быстрый переход</h2>
-      <input
-        autoFocus
-        className="command-search"
-        placeholder="Название, IP или команда"
-        aria-label="Поиск команд"
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value)
-          focus(0)
-        }}
-        onKeyDown={(e) => {
-          if (!options.length) return
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            options[index]?.go()
-          }
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault()
-            focus((index + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length)
-          }
-        }}
-      />
-      <div className="command-list">
-        {options.map((op, i) => (
-          <button className={index === i ? 'chosen' : ''} key={i} onClick={op.go}>
-            {op.label}
-            <small>{op.note}</small>
-            <ChevronRight />
-          </button>
-        ))}
-        {!options.length && <p>Ничего не найдено</p>}
-      </div>
-    </Dialog>
-  )
-}
+import { pages, type Page, primary, route, all } from './navigation'
+import { Commands } from './Commands'
 
 export function Dashboard({
   user,

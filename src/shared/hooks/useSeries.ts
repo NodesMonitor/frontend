@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from './model'
+import { api } from '../api/client'
 
 // Stop pending requests on node/period change. No overlapping refreshes.
 export function useSeries<T>(url: string, revision?: string | null, interval = 60000) {

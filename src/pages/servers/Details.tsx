@@ -10,11 +10,12 @@ import {
   RadioTower,
   Trash2,
 } from 'lucide-react'
-import { percent, ram as memory, uptime, type Machine } from './model'
-import { Badge, Favorite } from './ui'
+import { percent, uptime } from '../../shared/format'
+import { ram as memory, type Machine } from '../../entities/fleet/model'
+import { Badge, Favorite } from '../../entities/fleet/indicators'
 import { ResourcePanel, Resources } from './Resources'
 import { History } from './History'
-import { SignalSummary } from './Availability'
+import { SignalSummary } from '../../entities/availability/Signals'
 
 function Metric({
   icon,

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react'
-import { Check, Copy, X, Star } from 'lucide-react'
-import { statuses, type Status, type Machine } from './model'
+import { Check, Copy, X } from 'lucide-react'
 
 export function Dialog({ children, close }: { children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -41,23 +40,5 @@ export function CopyValue({ value, secret = false }: { value: string; secret?: b
         {copied ? <Check /> : <Copy />}
       </button>
     </div>
-  )
-}
-
-export function Badge({ status }: { status: Status }) {
-  return <span className={'badge ' + status}>{statuses[status]}</span>
-}
-export function Favorite({ node, toggle }: { node: Machine; toggle: () => void }) {
-  const title = node.pinned ? 'Открепить сервер' : 'Закрепить сервер'
-  return (
-    <button
-      className={'icon star ' + (node.pinned ? 'pinned' : '')}
-      aria-label={title}
-      aria-pressed={node.pinned}
-      title={title}
-      onClick={toggle}
-    >
-      <Star fill={node.pinned ? 'currentColor' : 'none'} />
-    </button>
   )
 }

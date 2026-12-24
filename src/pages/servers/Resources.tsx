@@ -9,17 +9,15 @@ import {
   Gauge,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { api } from '../../shared/api/client'
+import { bytes, percent } from '../../shared/format'
 import {
-  api,
-  bytes,
   networkTotal,
-  percent,
   rate,
   type Counters,
   type Sample,
   type Snapshot,
-} from './model'
-import './resources.css'
+} from '../../entities/fleet/model'
 
 export function ResourcePanel({ id, received }: { id: string; received: string | null }) {
   const [detail, setDetail] = useState<Sample>()

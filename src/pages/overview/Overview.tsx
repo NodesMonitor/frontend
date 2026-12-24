@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronRight, Cpu, Folder, MemoryStick, Server, Star } from 'lucide-react'
+import { api } from '../../shared/api/client'
 import {
-  api,
   average,
-  percent,
   periods,
   ram,
   statuses,
@@ -13,8 +12,9 @@ import {
   type Period,
   type Point,
   type Status,
-} from './model'
-import { Badge, Favorite } from './ui'
+} from '../../entities/fleet/model'
+import { percent } from '../../shared/format'
+import { Badge, Favorite } from '../../entities/fleet/indicators'
 
 function Chart({ points, metric }: { points: Point[]; metric: 'cpu' | 'ram' }) {
   const [index, hover] = useState<number>()

@@ -1,9 +1,9 @@
 import { type ReactNode, useState } from 'react'
 import { ArrowUpCircle, History } from 'lucide-react'
-import { api, type Machine } from './model'
-import { Dialog } from './ui'
-import { useSeries } from './useSeries'
-import './updates.css'
+import { api } from '../../shared/api/client'
+import { type Machine } from '../../entities/fleet/model'
+import { Dialog } from '../../shared/ui'
+import { useSeries } from '../../shared/hooks/useSeries'
 
 const components = { agent: 'Agent', helper: 'Helper' }
 type Component = keyof typeof components
