@@ -1,0 +1,38 @@
+:root {
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  color-scheme: light;
+  --bg: #f6f5fb;
+  --paper: #fff;
+  --text: #211f30;
+  --muted: #686579;
+  --line: #e6e3ed;
+  --accent: #6944bd;
+  --tint: #eee8ff;
+  --hover: #f1eef7;
+  --good: #126c50;
+  --green: #d6f7e8;
+  --warn: #915314;
+  --yellow: #fff1d2;
+  --danger: #a42e40;
+  --red: #ffe4e7;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #14131c;
+  --paper: #201f2a;
+  --text: #f4f0ff;
+  --muted: #b7b2c7;
+  --line: #383544;
+  --accent: #cbb6ff;
+  --tint: #40315f;
+  --hover: #302d40;
+  --good: #87e8bd;
+  --green: #184237;
+  --warn: #ffdc95;
+  --yellow: #47371e;
+  --danger: #ffacb3;
+  --red: #50232f;
+}

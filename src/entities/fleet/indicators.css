@@ -1,0 +1,37 @@
+.badge {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  background: var(--hover);
+  color: var(--muted);
+  padding: 7px 13px;
+  border-radius: 20px;
+}
+.badge:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.online {
+  background: var(--green);
+  color: var(--good);
+}
+.offline {
+  background: var(--red);
+  color: var(--danger);
+}
+.unstable,
+.warning {
+  background: var(--yellow);
+  color: var(--warn);
+}
+.warning {
+  margin: 0 0 16px;
+  padding: 10px 15px;
+  border-radius: 14px;
+}

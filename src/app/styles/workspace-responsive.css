@@ -1,0 +1,68 @@
+@media (max-width: 850px) {
+  .art {
+    display: none;
+  }
+  .login {
+    display: block;
+    padding: 0;
+  }
+  .entry {
+    min-height: 100dvh;
+  }
+  .corner {
+    top: 22px;
+    left: 24px;
+    right: 24px;
+    justify-content: space-between;
+  }
+  .corner .brand {
+    display: flex;
+  }
+  .workspace {
+    display: block;
+  }
+  .details,
+  .selected aside,
+  .selected .title {
+    display: none;
+  }
+  .selected .details {
+    display: block;
+  }
+  .back {
+    display: flex;
+    padding-left: 0;
+    margin: 0 0 16px;
+    color: var(--accent);
+  }
+  .active {
+    color: inherit;
+    background: transparent;
+  }
+}
+@media (max-width: 580px) {
+  header {
+    height: 68px;
+    gap: 0;
+  }
+  h1 {
+    font-size: 1.6rem;
+  }
+  .details,
+  dialog {
+    padding: 20px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  article {
+    padding: 16px;
+  }
+  article strong {
+    font-size: 1.55rem;
+  }
+  .pair {
+    gap: 8px;
+  }
+}

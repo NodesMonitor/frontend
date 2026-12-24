@@ -1,0 +1,20 @@
+.agent {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.25fr) minmax(115px, 1fr) 1fr 1fr 1fr 20px;
+  text-align: left;
+  width: 100%;
+  gap: 14px;
+  border-radius: 12px;
+  padding: 20px;
+}
+.agent span {
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.agent .badge {
+  width: fit-content;
+  white-space: normal;
+}
+.agent + .agent {
+  border-top: 1px solid var(--line);
+}

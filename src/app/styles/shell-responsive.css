@@ -1,0 +1,265 @@
+@media (min-width: 851px) and (max-width: 1190px) {
+  .shell:not(.compact) {
+    --width: 202px;
+  }
+  .rail .brand {
+    padding-left: 0;
+    font-size: 1.17rem;
+  }
+  .overview {
+    grid-template-columns: 1fr 1fr;
+  }
+  .overview .summary {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 18px;
+  }
+  .distribution {
+    margin: 0;
+    flex: 1;
+  }
+  .donut {
+    max-width: 85px;
+  }
+  .donut b {
+    font-size: 1.4rem;
+  }
+  .donut small {
+    font-size: 0.72rem;
+  }
+  .legend {
+    display: flex;
+    width: auto;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .legend button {
+    width: auto;
+    gap: 6px;
+  }
+  .overview-bottom {
+    grid-template-columns: 1fr;
+  }
+  .details {
+    padding: 20px;
+  }
+  .details article {
+    padding: 15px;
+  }
+  .details article strong {
+    font-size: 1.35rem;
+  }
+  .agent {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 850px) {
+  .rail,
+  .scope,
+  .quick span,
+  .quick kbd {
+    display: none;
+  }
+  .stage {
+    margin-left: 0;
+  }
+  .mobile-logo {
+    display: block;
+  }
+  .bar {
+    padding: 0 4%;
+    gap: 4px;
+    height: 66px;
+  }
+  .quick {
+    min-width: 0;
+    padding: 10px;
+    border: none;
+    background: transparent;
+  }
+  .bar .avatar {
+    margin-left: 6px;
+    width: 34px;
+    height: 34px;
+  }
+  .mobile-logo .brand {
+    font-size: 1.14rem;
+    gap: 8px;
+  }
+  .mobile-logo .brand span {
+    width: 34px;
+    height: 34px;
+  }
+  .content {
+    padding: 22px 4% 110px;
+  }
+  .bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    display: flex;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+    z-index: 3;
+  }
+  .bottom button {
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    padding: 8px 2px;
+  }
+  .bottom small {
+    display: none;
+  }
+  .overview,
+  .overview-bottom {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .overview .summary,
+  .overview-bottom .list-card {
+    grid-column: span 2;
+  }
+  .overview section,
+  .list-card {
+    padding: 16px;
+  }
+  .summary .distribution {
+    margin: 6px auto 0;
+    justify-content: center;
+    max-width: 440px;
+    gap: 28px;
+  }
+  .donut {
+    max-width: 126px;
+  }
+  .servers.selected .filters,
+  .servers.selected aside {
+    display: none;
+  }
+  .servers .details {
+    display: none;
+  }
+  .servers.selected .details {
+    display: block;
+  }
+  .workspace {
+    display: block;
+  }
+  .workspace aside {
+    max-height: none;
+  }
+  .agent {
+    grid-template-columns: 1fr 1fr;
+    font-size: 0.87rem;
+  }
+  .agent small {
+    grid-column: span 2;
+  }
+  .agent > svg {
+    display: none;
+  }
+  .filters .search {
+    flex-basis: 100%;
+  }
+  .page-title {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 580px) {
+  .page-title h1 {
+    font-size: 1.68rem;
+  }
+  .page-title {
+    gap: 6px;
+  }
+  .add {
+    font-size: 0.82rem;
+    padding: 10px 13px;
+    gap: 5px;
+    min-height: 42px;
+  }
+  .add svg {
+    width: 17px;
+  }
+  .content .section-head h2 {
+    font-size: 0.95rem;
+  }
+  .segmented button {
+    padding: 6px 9px;
+    font-size: 0.73rem;
+  }
+  .overview section.load {
+    padding: 13px;
+  }
+  .card-title {
+    font-size: 0.84rem;
+    gap: 7px;
+  }
+  .load .glyph {
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+  }
+  .load .glyph svg {
+    width: 17px;
+  }
+  .load strong {
+    font-size: 1.41rem;
+    margin: 10px 0 2px;
+  }
+  .load > small:not(.no-chart) {
+    display: block;
+    font-size: 0.69rem;
+    margin: 0;
+  }
+  .trend svg {
+    height: 59px;
+  }
+  .axis {
+    font-size: 0.65rem;
+  }
+  .table-line {
+    grid-template-columns: minmax(90px, 1fr) minmax(84px, 0.72fr);
+    padding-right: 40px;
+  }
+  .table-line > span:nth-child(n + 3),
+  .identity svg {
+    display: none;
+  }
+  .table-line.labels {
+    padding-right: 40px;
+  }
+  .details .heading {
+    gap: 5px;
+  }
+  .overview-bottom {
+    margin-top: 12px;
+  }
+  .summary .distribution {
+    gap: 17px;
+  }
+  .preferences {
+    padding: 18px;
+  }
+  .filters select {
+    max-width: 100%;
+    flex: 1;
+  }
+  .axis span:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .load .glyph {
+    display: none;
+  }
+  .overview .load .card-title {
+    min-height: 26px;
+  }
+}

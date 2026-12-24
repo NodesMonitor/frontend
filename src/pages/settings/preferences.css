@@ -1,0 +1,16 @@
+.preferences {
+  max-width: 620px;
+  padding: 26px;
+}
+.preferences div {
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.preferences input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--accent);
+}

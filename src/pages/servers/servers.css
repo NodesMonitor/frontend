@@ -1,0 +1,89 @@
+.filters {
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.filters .search {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+.filters input,
+.outline,
+select,
+.command-search {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 15px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  max-width: 100%;
+}
+.filters input {
+  padding-left: 44px;
+}
+.filters button {
+  font-weight: 650;
+}
+select {
+  cursor: pointer;
+  min-height: 46px;
+}
+select:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.workspace {
+  grid-template-columns: minmax(258px, 32%) minmax(0, 1fr);
+}
+.workspace aside {
+  max-height: calc(100dvh - 315px);
+  min-height: 145px;
+  overflow-y: auto;
+}
+.row span b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row span b svg {
+  width: 15px;
+  height: 15px;
+}
+.row .badge {
+  margin-top: 8px;
+}
+.details h2 {
+  font-size: 1.55rem;
+}
+.details .heading {
+  margin-bottom: 12px;
+}
+.detail-actions {
+  gap: 8px;
+  margin-bottom: 17px;
+  flex-wrap: wrap;
+}
+.detail-actions button {
+  font-size: 0.88rem;
+  padding: 9px 13px;
+  background: var(--bg);
+}
+.detail-actions svg {
+  width: 16px;
+}
+.danger {
+  color: var(--danger);
+}
+.destructive,
+.destructive:hover {
+  background: #b03045;
+}
+.tcp {
+  overflow-wrap: anywhere;
+  margin-bottom: 20px;
+}
+.tools {
+  gap: 4px;
+}

@@ -1,0 +1,91 @@
+form .primary,
+dialog > .primary {
+  width: 100%;
+  margin-top: 26px;
+  min-height: 50px;
+}
+header {
+  height: 80px;
+  padding: 0 5%;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  gap: 32px;
+}
+.heading {
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(255px, 29%) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+aside,
+.details,
+.start {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+aside {
+  padding: 14px;
+}
+aside p {
+  padding: 12px;
+}
+.search {
+  position: relative;
+  margin: 0 0 14px;
+}
+.search svg {
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  color: var(--muted);
+}
+.search input {
+  background: var(--bg);
+  padding-left: 44px;
+  border-radius: 26px;
+  border-color: transparent;
+  font-size: 0.93rem;
+}
+.row {
+  width: 100%;
+  border-radius: 16px;
+  justify-content: start;
+  padding: 17px 14px;
+  gap: 13px;
+  text-align: left;
+}
+.row span {
+  min-width: 0;
+  font-size: 1.03rem;
+}
+.row small {
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-top: 3px;
+}
+.row svg:last-child {
+  margin-left: auto;
+}
+.active {
+  color: var(--accent);
+  background: var(--tint);
+}
+.details {
+  padding: 30px;
+}
+.details .heading {
+  margin-bottom: 26px;
+}
+.details .heading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.back {
+  display: none;
+}

@@ -1,0 +1,96 @@
+.list-card {
+  padding: 18px 22px;
+}
+.list-card .heading {
+  height: 42px;
+}
+.list-card .heading .caption {
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+.star.pinned,
+.row svg[fill='currentColor'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.link {
+  color: var(--accent);
+  padding: 8px 10px;
+}
+.link svg {
+  width: 17px;
+}
+.table-line {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(104px, 1.5fr) minmax(102px, 1fr) repeat(2, minmax(58px, 0.6fr));
+  align-items: center;
+  padding: 14px 45px 14px 0;
+  gap: 9px;
+  text-align: left;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.table-line.labels {
+  font-size: 0.77rem;
+  color: var(--muted);
+  padding: 16px 45px 12px 0;
+}
+.table-line .badge,
+.row .badge {
+  white-space: normal;
+  width: fit-content;
+  font-size: 0.76rem;
+  line-height: 1.25;
+  padding: 6px 9px;
+  overflow-wrap: anywhere;
+  letter-spacing: 0;
+}
+.badge:before {
+  flex-shrink: 0;
+}
+.table-wrap {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+.table-wrap > .star {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.identity {
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.identity svg {
+  color: var(--accent);
+}
+.identity small {
+  font-weight: 500;
+  font-size: 0.79rem;
+}
+.no-fav {
+  margin: 24px 0;
+}
+.group-row {
+  width: 100%;
+  padding: 16px 0;
+  gap: 10px;
+  text-align: left;
+  border-radius: 10px;
+}
+.group-row + .group-row {
+  border-top: 1px solid var(--line);
+}
+.group-row b {
+  overflow-wrap: anywhere;
+}
+.group-row small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.group-row > svg {
+  width: 16px;
+  color: var(--muted);
+}

@@ -1,0 +1,67 @@
+.login {
+  background: var(--paper);
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 20px;
+}
+.art {
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse at 63% 45%, #ad8dfb, transparent 58%),
+    linear-gradient(145deg, #462787, #8053de 60%, #44218a);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+  overflow: hidden;
+  padding: 38px 42px 52px;
+}
+.art .brand span {
+  background: #ffffff30;
+}
+.landscape {
+  width: calc(100% + 84px);
+  height: auto;
+  max-height: 58vh;
+  margin: 0 -42px;
+  stroke-width: 1px;
+}
+.art h2 {
+  font-size: clamp(23px, 2.4vw, 36px);
+}
+.art p {
+  color: #f1eaff;
+  font-size: 1.05rem;
+}
+.entry {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 80px 28px;
+}
+.corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.corner .brand {
+  display: none;
+}
+.entry form {
+  width: min(380px, 100%);
+}
+.entry form > p {
+  margin-bottom: 32px;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 46px;
+}
+.password button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}

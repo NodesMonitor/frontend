@@ -1,0 +1,152 @@
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  min-width: 320px;
+}
+h1,
+h2,
+h3,
+.row span {
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 2.1rem;
+}
+h2 {
+  font-size: 1.55rem;
+}
+h3 {
+  font-size: 1.1rem;
+  margin: 28px 0 14px;
+}
+p,
+small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+p {
+  margin-top: 7px;
+}
+small {
+  font-size: 0.85rem;
+  display: block;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 17px;
+  border-radius: 28px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+button:hover {
+  background: var(--hover);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.primary {
+  color: white;
+  background: #6844bd;
+  min-height: 46px;
+  padding: 12px 22px;
+}
+.primary:hover {
+  background: #542fad;
+}
+.secondary {
+  background: var(--tint);
+  color: var(--accent);
+}
+.icon {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+input {
+  display: block;
+  width: 100%;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  background: var(--paper);
+  font-weight: 500;
+  min-width: 0;
+}
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.94rem;
+  margin: 19px 0 6px;
+}
+label input {
+  margin-top: 8px;
+  font-size: 1rem;
+}
+[role='alert'] {
+  color: var(--danger);
+  margin: 16px 0;
+}
+.brand,
+.heading,
+header,
+.corner,
+.versions,
+.copy,
+article div {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  font-size: 1.33rem;
+  letter-spacing: -0.045em;
+  gap: 11px;
+  font-weight: 800;
+}
+.brand span {
+  background: #7049ca;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 14px;
+}
+.brand svg {
+  height: 27px;
+  width: 27px;
+}
