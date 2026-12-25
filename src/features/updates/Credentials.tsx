@@ -5,7 +5,7 @@ import { api } from '../../shared/api/client'
 import { Dialog, CopyValue } from '../../shared/ui'
 import { Editor } from '../management/Editor'
 
-type Action = 'rotate' | 'cancel-rotation' | 'uninstall' | 'revoke'
+type Action = 'rotate' | 'reconnect' | 'cancel-rotation' | 'uninstall' | 'revoke'
 
 export function Credentials({ node, refresh }: { node: Machine; refresh: () => void }) {
   const [dialog, show] = useState<Action>()
@@ -27,7 +27,7 @@ export function Credentials({ node, refresh }: { node: Machine; refresh: () => v
     fail('')
     try {
       const result = await api<Enrollment>('/api/nodes/' + node.id + '/' + action, {})
-      if (action === 'rotate') setEnrollment(result)
+      if (action === 'rotate' || action === 'reconnect') setEnrollment(result)
       else if (action === 'uninstall') setCommand(result.command!)
       else {
         setCommand('')
@@ -49,7 +49,7 @@ export function Credentials({ node, refresh }: { node: Machine; refresh: () => v
   return (
     <div className="node-updates">
       <div className="update-actions">
-        {node.enrolled_at && (
+        {node.enrolled_at ? (
           <>
             <button className="secondary" onClick={() => show('rotate')}>
               <KeyRound size={17} />Заменить ключ
@@ -59,6 +59,10 @@ export function Credentials({ node, refresh }: { node: Machine; refresh: () => v
             )}
             <button onClick={() => show('revoke')}>Отозвать доступ</button>
           </>
+        ) : (
+          <button className="secondary" onClick={() => show('reconnect')}>
+            <KeyRound size={17} />Переподключить
+          </button>
         )}
         <button onClick={() => show('uninstall')}><Trash2 size={17} />Удалить с хоста</button>
       </div>
@@ -84,13 +88,15 @@ export function Credentials({ node, refresh }: { node: Machine; refresh: () => v
             </>
           ) : (
             <>
-              <p>{dialog === 'rotate'
+              <p>{dialog === 'reconnect'
+                ? 'Агент остался на сервере после отзыва доступа? Создайте команду для него. История сохранится. Новый токен действует 15 минут и заменит предыдущий. Если агент удалён, откройте карточку сервера и выпустите токен установки.'
+                : dialog === 'rotate'
                 ? 'Создать одноразовый токен на 15 минут? Предыдущий токен перестанет работать. Действующий ключ сохранится до первого подключения с новым ключом.'
                 : dialog === 'revoke'
                   ? 'Отключить агента? Ключи и токены будут отозваны, TCP-цели сброшены, незавершённые обновления отменены. Для подключения потребуется регистрация.'
                   : 'Аннулировать новый токен и неподтверждённый ключ? Действующий ключ сохранится.'}</p>
               <button className="primary" disabled={busy} onClick={() => run(dialog)}>
-                {dialog === 'rotate' ? 'Создать команду' : dialog === 'revoke' ? 'Подтвердить отзыв' : 'Подтвердить отмену'}
+                {dialog === 'rotate' || dialog === 'reconnect' ? 'Создать команду' : dialog === 'revoke' ? 'Подтвердить отзыв' : 'Подтвердить отмену'}
               </button>
             </>
           )}

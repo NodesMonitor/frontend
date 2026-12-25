@@ -150,13 +150,16 @@ export function Details({
           </div>
         </>
       )}
-      {!node.enrolled_at && !s && (
-        <button className="secondary" onClick={() => action('token')}>
-          <KeyRound />
-          Выпустить новый токен
-        </button>
+      {!node.enrolled_at && (
+        <>
+          <p>Если агент уже установлен, выберите «Переподключить» в разделе <a href="#agents">«Агенты»</a>.</p>
+          <button className="secondary" onClick={() => action('token')}>
+            <KeyRound />
+            Выпустить новый токен установки
+          </button>
+        </>
       )}
-      {node.token_active && !node.enrolled_at && !s && (
+      {node.token_active && !node.enrolled_at && (
         <button onClick={() => action('revoke')}>Отозвать токен</button>
       )}
     </section>

@@ -56,9 +56,12 @@ export function Editor({
     )
   if (modal.kind === 'token') {
     const en = modal.enrollment
+    const installed = en.rotation || en.reconnect
     return (
       <Dialog close={close}>
-        <h2 id="modal-heading">{en.rotation ? 'Замена ключа' : 'Подключение сервера'}</h2>
+        <h2 id="modal-heading">
+          {en.reconnect ? 'Переподключение агента' : en.rotation ? 'Замена ключа' : 'Подключение сервера'}
+        </h2>
         <p className="enroll-target">
           <Server size={20} />
           {en.name || en.endpoint}
@@ -66,7 +69,9 @@ export function Editor({
         {en.command ? (
           <>
             <p>
-              {en.rotation
+              {en.reconnect
+                ? 'Выполните команду по SSH на том же сервере. Агент получит новый ключ и перезапустится. Дождитесь свежего сигнала и проверьте настройки TCP.'
+                : en.rotation
                 ? 'Выполните команду по SSH на привязанном сервере. Agent перезапустится с новым ключом. После подтверждения исчезнет кнопка отмены замены.'
                 : 'Вставьте команду в Bash по SSH на этом сервере. Она установит Docker при необходимости, запустит Agent и Helper и привяжет сервер к панели.'}
             </p>
@@ -96,7 +101,7 @@ export function Editor({
               Не пересылайте её. Если терминал записывается, выберите скрытый ввод.
             </p>
             <details className="enroll-manual">
-              <summary>{en.rotation ? 'Замена' : 'Установка'} со скрытым вводом токена</summary>
+              <summary>{en.reconnect ? 'Переподключение' : en.rotation ? 'Замена' : 'Установка'} со скрытым вводом токена</summary>
               <p>Выполните команду и вставьте токен по запросу.</p>
               <CopyValue value={en.manual_command!} />
               <CopyValue value={en.token} secret />
@@ -109,12 +114,12 @@ export function Editor({
               выполните команду и введите токен до{' '}
               {new Date(en.token_expires).toLocaleTimeString('ru')}.
             </p>
-            <CopyValue value={'sudo bash install.sh ' + en.endpoint + (en.rotation ? ' --rotate' : '')} />
+            <CopyValue value={'sudo bash install.sh ' + en.endpoint + (installed ? ' --rotate' : '')} />
             <CopyValue value={en.token} secret />
           </>
         )}
         <button className={en.command ? 'enroll-open' : 'primary'} onClick={close}>
-          {en.rotation ? 'Готово' : 'К серверу'}
+          {installed ? 'Готово' : 'К серверу'}
           <ArrowRight />
         </button>
       </Dialog>

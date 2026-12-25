@@ -26,6 +26,7 @@ export type Enrollment = {
   command?: string
   manual_command?: string
   rotation?: boolean
+  reconnect?: boolean
 }
 export type Counters = {
   input_bytes: number
