@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import type { Machine } from '../../entities/fleet/model'
 import { api } from '../../shared/api/client'
-import { draft, prepare, type State, type Draft } from './model'
+import { draft, dnsChallenge, prepare, type State, type Draft } from './model'
 import { Progress } from './Progress'
 import './applications.css'
 
@@ -91,6 +91,8 @@ function Installer({
   const changed = (Object.keys(defaults) as (keyof Draft)[]).some((k) => defaults[k] !== d[k])
   const available = !!device && Date.now() - Date.parse(device.seen_at) < 45000
   const installed = device?.installed && !active
+  const dns = dnsChallenge(d)
+  const legacy = !!device && device.package_id !== 'remnanode-v2'
   const ssh = (ready ? job?.progress.ssh_ports : undefined)?.join(', ')
   const plan = ready ? job?.progress.firewall : ''
   function reset() {
@@ -244,6 +246,11 @@ function Installer({
                     <p>Обновите установочный комплект панели и ключ подписи.</p>
                   ) : !node ? (
                     <p>Подключите сервер в разделе «Серверы».</p>
+                  ) : legacy && (!installed || job?.stage === 'failed') ? (
+                    <>
+                      <p>Для DNS-01 и повторной установки нужен Helper 0.5.2 или новее.</p>
+                      <a href="#agents">Обновить в разделе «Агенты»</a>
+                    </>
                   ) : installed ? (
                     <>
                       {job?.stage === 'succeeded' || job?.stage === 'failed' ? (
@@ -256,7 +263,7 @@ function Installer({
                     <>
                       <h3>Подготовьте агент и Helper</h3>
                       <p>
-                        Для приложений нужен комплект 0.5.0 с ключом этой панели. Если агент только что
+                        Для приложений нужен комплект 0.5.2 с ключом этой панели. Если агент только что
                         подключился, дождитесь первого ответа.
                       </p>
                       {node.enrolled_at && (
@@ -290,7 +297,7 @@ function Installer({
                           <span>
                             <small>Тип установки</small>
                             {d.site
-                              ? 'С сайтом · ' + (d.transport === 'tls' ? 'TLS' : 'Reality')
+                              ? 'С сайтом · ' + (d.transport === 'tls' ? 'TLS' : 'Reality') + (dns ? ' · DNS-01' : ' · HTTP-01')
                               : 'Без сайта'}
                           </span>
                           <Settings2 />
@@ -351,8 +358,11 @@ function Installer({
                               <p>
                                 Установим Nginx и Certbot, загрузим сайт sleepy-cat.{' '}
                                 {d.cloudflare
-                                  ? 'Разрешаем создать DNS-запись через Cloudflare.'
+                                  ? 'Проверим A-запись Cloudflare и создадим её при отсутствии.'
                                   : 'Заранее направьте A-запись домена на ноду.'}
+                                {dns
+                                  ? ' Для DNS-01 и продления сертификата токен останется на ноде в файле с доступом только для root.'
+                                  : ' Для HTTP-01 нужен входящий доступ к TCP/80.'}
                               </p>
                             )}
                             <small>
@@ -374,7 +384,7 @@ function Installer({
                         {ready ? (
                           <button
                             className="primary"
-                            disabled={!approved || !secret.trim() || offline || !available}
+                            disabled={!approved || !secret.trim() || (d.cloudflare && !token.trim() && !state.has_token) || offline || !available}
                             onClick={() => act('install')}
                           >
                             Установить <ArrowRight />
@@ -403,7 +413,7 @@ function Installer({
                             key={String(site)}
                             aria-pressed={site === d.site}
                             onClick={() =>
-                              change({ site, http: site || d.http, cloudflare: site && d.cloudflare })
+                              change({ site, http: site || d.http, cloudflare: site, acme: 'auto' })
                             }
                           >
                             {site === d.site && <Check />}
@@ -435,8 +445,28 @@ function Installer({
                             (email) => change({ email }),
                             'admin@example.org',
                           )}
-                          {toggle('Настроить DNS через Cloudflare', d.cloudflare, (cloudflare) =>
-                            change({ cloudflare }),
+                          <h3>Проверка домена для Let’s Encrypt</h3>
+                          <div className="rn-options">
+                            <button aria-pressed={dns} onClick={() => change({ acme: 'dns-01', cloudflare: true })}>
+                              DNS-01 · Cloudflare
+                            </button>
+                            <button aria-pressed={!dns} onClick={() => change({ acme: 'http-01', cloudflare: false })}>
+                              HTTP-01 · Nginx
+                            </button>
+                          </div>
+                          {dns ? (
+                            <small>
+                              Подтвердим домен временной TXT-записью. Для продления сохраним токен на ноде
+                              с правами 0600. Ограничьте его нужной зоной и правами Zone Read и DNS Edit.
+                              Порт 80 останется открытым.
+                            </small>
+                          ) : (
+                            <>
+                              <small>Let’s Encrypt должен подключаться к ноде по TCP/80.</small>
+                              {toggle('Настроить A-запись через Cloudflare', d.cloudflare, (cloudflare) =>
+                                change({ cloudflare, acme: 'http-01' }),
+                              )}
+                            </>
                           )}
                           {d.cloudflare && (
                             <>
@@ -479,7 +509,7 @@ function Installer({
                       </p>
                       {toggle('HTTP · 80/TCP', d.http, (http) => change({ http }), d.site)}
                       {d.site && (
-                        <small>HTTP требуется для проверки домена и продления сертификата.</small>
+                        <small>{dns ? 'HTTP остаётся доступным для сайта. Сертификат подтверждаем через DNS.' : 'HTTP требуется для проверки домена и продления сертификата.'}</small>
                       )}
                       {input('Порт API · TCP', d.api_port, (api_port) => change({ api_port }))}
                       <small>Доступ только с {d.panel_ip || 'IPv4 панели Remnawave'}.</small>

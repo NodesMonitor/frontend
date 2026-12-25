@@ -10,8 +10,9 @@ export type Settings = {
   transport: 'reality' | 'tls'
   email: string
   cloudflare: boolean
+  acme?: 'auto' | 'dns-01' | 'http-01'
 }
-export type Plan = { settings: Settings; domain: string }
+export type Plan = { settings: Settings; domain: string; retry_of?: string | null }
 export type Job = {
   node_id: string
   id: string
@@ -29,10 +30,15 @@ export type State = {
   has_token: boolean
   enabled: boolean
   jobs: Job[]
-  devices: { node_id: string; installed: boolean; seen_at: string }[]
+  devices: { node_id: string; installed: boolean; seen_at: string; package_id: string; retry_id?: string | null }[]
+}
+
+export function dnsChallenge(s: Pick<Settings, 'acme' | 'cloudflare'>) {
+  return s.acme === 'dns-01' || (s.acme !== 'http-01' && s.cloudflare)
 }
 
 export const draft = (s: Settings) => ({
+  acme: 'auto' as const,
   ...s,
   api_port: String(s.api_port),
   tcp: s.tcp.join(', '),
@@ -52,6 +58,7 @@ export function prepare(d: Draft, domain: string, defaults: boolean): Plan {
     udp: allowUDP ? ports(s.udp) : [],
     email: s.email.trim(),
   }
+  if (s.acme === 'dns-01' && !s.cloudflare) throw Error('Для DNS-01 нужен Cloudflare.')
   const ip = settings.panel_ip.split('.')
   if (
     ip.length !== 4 ||

@@ -1,6 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { draft, prepare } from '../src/pages/applications/model.ts'
+import { draft, prepare, dnsChallenge } from '../src/pages/applications/model.ts'
+
+test('Cloudflare подтверждает домен через DNS, HTTP доступен отдельно', () => {
+  assert.equal(dnsChallenge({cloudflare:true, acme:'auto'}),true)
+  assert.equal(dnsChallenge({cloudflare:true, acme:'http-01'}),false)
+  assert.equal(dnsChallenge({cloudflare:false, acme:'auto'}),false)
+  const site = {...base, site:true, email:'me@example.org', acme:'dns-01'}
+  assert.throws(()=>prepare(site,'node.example.org',false))
+  const plan=prepare({...site,cloudflare:true},'node.example.org',false)
+  assert.equal(plan.settings.http,true)
+  assert.equal(plan.settings.acme,'dns-01')
+})
 
 const base = draft({
   panel_ip: '192.0.2.10',

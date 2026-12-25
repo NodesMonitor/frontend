@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleAlert, LoaderCircle, ChevronDown } from 'lucide-react'
-import type { Job } from './model'
+import { dnsChallenge, type Job } from './model'
 const stages: Record<string, string> = {
   queued: 'Ожидаем подключения агента',
   delivered: 'Ожидаем ответа Helper',
@@ -13,6 +13,7 @@ const stages: Record<string, string> = {
   dns: 'Ожидаем подтверждения DNS домена',
   website: 'Загружаем файлы сайта и настраиваем Nginx',
   certificate: 'Получаем сертификат Let’s Encrypt',
+  linking: 'Подключаем сертификат к Docker и Nginx',
   starting: 'Запускаем контейнер Remnawave Node',
   verifying: 'Ожидаем ответа на порту API',
   rollback: 'Восстанавливаем сетевые настройки',
@@ -31,7 +32,26 @@ const errors: Record<string, string> = {
   storage: 'Проверьте свободное место на диске.',
   download: 'Не удалось скачать образ из Docker Hub.',
   dependencies: 'Не удалось установить зависимости. Проверьте доступ к репозиториям APT.',
-  site: 'Проверьте DNS, доступность HTTP и состояние Nginx. Перед повтором проверьте файлы сайта на сервере.',
+  site: 'Установка сайта прервана. Старая версия Helper не передала подробную причину.',
+  site_packages: 'Не удалось установить Nginx или Certbot. Проверьте репозитории APT и наличие плагина python3-certbot-dns-cloudflare для DNS-01.',
+  public_ip: 'Не удалось определить публичный IPv4 ноды. Проверьте исходящие HTTPS-соединения.',
+  cf_access: 'Cloudflare отклонил запрос. Проверьте токен, доступ к зоне домена и права Zone Read и DNS Edit.',
+  cf_record: 'Не удалось настроить A-запись. Проверьте зону и существующие A или CNAME. Чужие записи не перезаписываются.',
+  dns_mismatch: 'Домен не указывает на IPv4 ноды. Проверьте A-запись в режиме DNS only и ответы 1.1.1.1 и 8.8.8.8.',
+  dns_ipv6: 'AAAA не соответствует IPv6 ноды. Исправьте запись или включите IPv6 на сервере.',
+  site_files: 'Не удалось загрузить или проверить сайт. Проверьте доступ ноды к GitHub и свободное место.',
+  nginx: 'Не удалось применить конфигурацию Nginx. Проверьте nginx -t, порт 80 и конфликты server_name.',
+  http_timeout: 'Let’s Encrypt не смог подключиться к домену по TCP/80. Проверьте входящие соединения или выберите DNS-01.',
+  http_challenge: 'Не пройдена проверка HTTP-01. Проверьте доступ к /.well-known/acme-challenge/ по порту 80 или выберите DNS-01.',
+  dns_challenge: 'Let’s Encrypt не подтвердил TXT-запись _acme-challenge. Проверьте делегирование DNS и распространение TXT.',
+  cf_plugin: 'Certbot не смог выполнить проверку через Cloudflare. Проверьте плагин, зону и право DNS Edit у токена.',
+  acme_limit: 'Let’s Encrypt временно ограничил выпуск. Срок следующей попытки указан в журнале Certbot.',
+  acme_contact: 'Let’s Encrypt отклонил контактный адрес. Исправьте email в настройках сайта.',
+  certificate: 'Не удалось получить сертификат. Проверьте /var/log/letsencrypt/letsencrypt.log на ноде.',
+  cert_mount: 'Не удалось подключить сертификат к ноде. Проверьте файлы сертификата и тома Docker Compose.',
+  renewal: 'Не удалось настроить продление. Проверьте remnanode-cert-renew.timer и состояние systemd.',
+  retry_conflict: 'Файлы изменились или принадлежат другой установке. Автоматический повтор остановлен. Проверьте /opt/remnanode и /etc/remnanode.',
+  retry_busy: 'На сервере уже есть контейнер remnanode. Повтор остановлен, чтобы сохранить работающую установку.',
   configuration: 'Не удалось применить настройки.',
   starting: 'Контейнер не запустился.',
   verifying: 'API не ответил. Проверьте SECRET_KEY и порт.',
@@ -45,6 +65,12 @@ const errors: Record<string, string> = {
 }
 export function Progress({ job }: { job: Job }) {
   const { stage, progress, reason, finished_at } = job
+  const dns = !!job.settings.settings.acme && dnsChallenge(job.settings.settings)
+  const label = (step: string) => {
+    if (step === 'certificate') return 'Получаем сертификат Let’s Encrypt · ' + (dns ? 'DNS-01' : 'HTTP-01')
+    if (step === 'dns') return 'Проверяем A и AAAA домена'
+    return stages[step] || step
+  }
   const steps =
     job.operation === 'check'
       ? ['checking']
@@ -55,11 +81,12 @@ export function Progress({ job }: { job: Job }) {
           'backup',
           'configuration',
           'firewall',
-          ...(job.settings.settings.site ? ['site', 'dns', 'website', 'certificate'] : []),
+          ...(job.settings.settings.site ? ['site', 'dns', 'website', 'certificate', ...(job.settings.settings.acme ? ['linking'] : [])] : []),
           'starting',
           'verifying',
         ]
   const complete = progress.completed || []
+  const failed = reason && steps.find((step) => !complete.includes(step))
   const Icon = !finished_at ? LoaderCircle : reason ? CircleAlert : CheckCircle2
   const value =
     finished_at && !reason
@@ -69,7 +96,7 @@ export function Progress({ job }: { job: Job }) {
     <section className={'rn-progress ' + (reason ? 'issue' : '')} aria-live="polite">
       <div>
         <Icon className={!finished_at ? 'rn-spin' : ''} />
-        <strong>{stages[stage]}</strong>
+        <strong>{failed ? 'Сбой на этапе «' + label(failed) + '»' : label(stage)}</strong>
         {!finished_at && <small>{progress.elapsed || 0} с</small>}
       </div>
       {!finished_at && (
@@ -83,15 +110,15 @@ export function Progress({ job }: { job: Job }) {
           <i style={{ width: value + '%' }} />
         </div>
       )}
+      {reason && <p role="alert">{errors[reason] || 'Проверьте состояние сервера.'}</p>}
       {complete.includes('rollback') && <p>Сетевые настройки восстановлены.</p>}
-      {reason && <p>{errors[reason] || 'Проверьте состояние сервера.'}</p>}
       <details>
         <summary>
           Подробнее <ChevronDown />
         </summary>
         {[...new Set([...steps, ...complete])].map((step) => (
           <small key={step}>
-            {complete.includes(step) ? '✓' : step === stage ? '●' : '○'}　{stages[step]}
+            {complete.includes(step) ? '✓' : step === failed ? '✕' : step === stage ? '●' : '○'}　{label(step)}
           </small>
         ))}
         <small>
