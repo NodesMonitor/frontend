@@ -1,0 +1,84 @@
+export type Settings = {
+  panel_ip: string
+  api_port: number
+  tcp: number[]
+  udp: number[]
+  http: boolean
+  ipv6: boolean
+  restrict_userns: boolean
+  site: boolean
+  transport: 'reality' | 'tls'
+  email: string
+  cloudflare: boolean
+}
+export type Plan = { settings: Settings; domain: string }
+export type Job = {
+  node_id: string
+  id: string
+  operation: 'install' | 'check'
+  stage: string
+  reason: string
+  settings: Plan
+  finished_at: string | null
+  created_at: string
+  initiator: string
+  progress: { ssh_ports?: number[]; firewall?: string; elapsed?: number; completed?: string[] }
+}
+export type State = {
+  settings: Settings
+  has_token: boolean
+  enabled: boolean
+  jobs: Job[]
+  devices: { node_id: string; installed: boolean; seen_at: string }[]
+}
+
+export const draft = (s: Settings) => ({
+  ...s,
+  api_port: String(s.api_port),
+  tcp: s.tcp.join(', '),
+  udp: s.udp.join(', ') || '443',
+  allowUDP: !!s.udp.length,
+})
+export type Draft = ReturnType<typeof draft>
+
+export function prepare(d: Draft, domain: string, defaults: boolean): Plan {
+  const { allowUDP, ...s } = d
+  const ports = (value: string) => value.split(',').map((p) => (/^\d+$/.test(p.trim()) ? Number(p) : 0))
+  const settings = {
+    ...s,
+    panel_ip: s.panel_ip.trim(),
+    api_port: Number(s.api_port),
+    tcp: ports(s.tcp),
+    udp: allowUDP ? ports(s.udp) : [],
+    email: s.email.trim(),
+  }
+  const ip = settings.panel_ip.split('.')
+  if (
+    ip.length !== 4 ||
+    ip.some((p) => !/^(0|[1-9]\d{0,2})$/.test(p) || Number(p) > 255) ||
+    ['0', '127'].includes(ip[0]) ||
+    +ip[0] >= 224
+  )
+    throw Error('Укажите IPv4 панели Remnawave в разделе «Настройки».')
+  if (
+    s.site &&
+    (!/^[^@\s]+@[^@\s]+\.[a-z]+$/i.test(settings.email) || !settings.tcp.includes(443) || !s.http)
+  )
+    throw Error('Для сайта нужны email, HTTP и клиентский TCP/443.')
+  const name = s.site && !defaults ? domain.trim().toLowerCase() : ''
+  if (s.site && !defaults && !/^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/.test(name))
+    throw Error('Введите домен сайта без https://.')
+  const tcp = [
+    settings.api_port,
+    ...settings.tcp,
+    ...(s.http ? [80] : []),
+    ...(s.site ? [s.transport === 'tls' ? 8080 : 8443] : []),
+  ]
+  for (const list of [tcp, settings.udp]) {
+    if (list.some((n) => !Number.isInteger(n) || n < 1 || n > 65535))
+      throw Error('Укажите порты от 1 до 65535 через запятую.')
+    if (new Set(list).size !== list.length)
+      throw Error('Проверьте совпадение портов одного протокола, включая API и локальный порт сайта.')
+  }
+  return { settings, domain: name }
+}

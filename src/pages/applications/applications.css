@@ -1,0 +1,242 @@
+.rn {
+  max-width: 780px;
+  margin: 0 auto 28px;
+}
+.rn-box,
+.rn-log {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(16px, 3vw, 30px);
+}
+.rn-box .rn-heading,
+.rn-box footer,
+.rn-progress > div:first-child,
+.rn-note strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rn-box .rn-heading,
+.rn-box footer {
+  flex-wrap: wrap;
+}
+.rn-box .rn-heading {
+  margin-bottom: 22px;
+}
+.rn-logo {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 17px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.rn-logo svg {
+  width: 26px;
+  height: 26px;
+}
+.rn-box select {
+  margin-left: auto;
+  max-width: 48%;
+  min-width: 145px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  padding: 12px;
+  cursor: pointer;
+}
+.rn fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+.rn-tabs,
+.rn-options {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 18px;
+  margin: 0 0 18px;
+}
+.rn-tabs button,
+.rn-options button {
+  flex: 1;
+  padding: 12px 4px;
+  color: var(--muted);
+  border-radius: 15px;
+}
+.rn button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.rn-summary button {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  padding: 16px 10px;
+  gap: 18px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.rn-summary button svg {
+  color: var(--accent);
+}
+.rn-summary button svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  width: 17px;
+}
+.rn-summary small {
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+.rn-box footer {
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.rn-box footer small {
+  margin-right: auto;
+}
+.rn-box label.rn-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  margin: 20px 0;
+}
+.rn-toggle input {
+  margin: 0;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.rn-note,
+.rn-progress {
+  border-radius: 18px;
+  padding: 18px;
+  background: var(--bg);
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.rn-note strong,
+.rn [role='status'] {
+  color: var(--good);
+}
+.rn-note small {
+  margin-top: 8px;
+}
+.rn-progress > div:first-child {
+  color: var(--accent);
+}
+.rn-progress.issue > div:first-child,
+.rn [role='alert'] {
+  color: var(--danger);
+}
+.rn-progress > div:first-child small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.rn-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--line);
+  margin: 18px 0;
+}
+.rn-track i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7151ce, #b191ff, #7151ce);
+  background-size: 200%;
+  transition: width 0.5s;
+  animation: rn-move 1.8s linear infinite;
+}
+.rn-spin {
+  animation: rn-spin 1.2s linear infinite;
+}
+@keyframes rn-move {
+  to {
+    background-position: 200%;
+  }
+}
+@keyframes rn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.rn-log {
+  margin-top: 18px;
+  padding-block: 18px;
+}
+.rn summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.rn-progress summary {
+  display: flex;
+  align-items: center;
+  margin: 14px 0 0;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.rn-progress details[open] svg {
+  transform: rotate(180deg);
+}
+.rn-progress details small {
+  margin-top: 6px;
+}
+.rn code {
+  margin-top: 12px;
+  display: block;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.rn-box p + button {
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .rn-box .rn-heading h2 {
+    font-size: 1.16rem;
+  }
+  .rn-box select,
+  .rn-box footer button {
+    width: 100%;
+    max-width: 100%;
+  }
+  .rn-tabs button,
+  .rn-options button {
+    font-size: 0.8rem;
+  }
+  .rn-logo {
+    height: 36px;
+    width: 36px;
+    border-radius: 12px;
+  }
+  .rn-summary button {
+    padding-inline: 0;
+    gap: 10px;
+  }
+  .rn-box footer {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rn-spin,
+  .rn-track i {
+    animation: none;
+    transition: none;
+  }
+}

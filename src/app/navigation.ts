@@ -1,5 +1,6 @@
 import {
   Bot,
+  Boxes,
   CircleHelp,
   Bell,
   Activity,
@@ -19,6 +20,7 @@ export const pages = {
   notifications: ['Уведомления', Bell],
   groups: ['Группы', Folder],
   agents: ['Агенты', Bot],
+  applications: ['Приложения', Boxes],
   help: ['Справка', CircleHelp],
   settings: ['Настройки', Settings],
   profile: ['Профиль', CircleUserRound],

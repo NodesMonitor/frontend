@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { draft, prepare } from '../src/pages/applications/model.ts'
+
+const base = draft({
+  panel_ip: '192.0.2.10',
+  api_port: 2222,
+  tcp: [443],
+  udp: [],
+  http: true,
+  ipv6: false,
+  restrict_userns: false,
+  site: false,
+  transport: 'reality',
+  email: '',
+  cloudflare: false,
+})
+
+test('проект не сохраняет домен, UDP включается отдельно', () => {
+  const plan = prepare({ ...base, site: true, email: 'me@example.org' }, 'node.example.org', true)
+  assert.equal(plan.domain, '')
+  assert.deepEqual(plan.settings.udp, [])
+  assert.deepEqual(prepare({ ...base, allowUDP: true }, '', false).settings.udp, [443])
+})
+
+test('коллизии портов и зависимые параметры сайта', () => {
+  for (const tcp of ['80', '2222', '443,443', '-1', '65536', '443,'])
+    assert.throws(() => prepare({ ...base, tcp }, '', false))
+  for (const panel_ip of ['', '0.0.0.0', '127.0.0.1', 'host'])
+    assert.throws(() => prepare({ ...base, panel_ip }, '', false))
+  const site = { ...base, site: true, transport: 'tls', email: 'me@example.org' }
+  assert.throws(() => prepare(site, '', false))
+  assert.throws(() => prepare({ ...site, tcp: '443,8080' }, 'node.example.org', false))
+  assert.equal(prepare(site, 'NODE.example.org', false).domain, 'node.example.org')
+})

@@ -25,6 +25,7 @@ import { Availability } from '../pages/availability/Availability'
 import { Notifications } from '../pages/notifications/Notifications'
 import { Editor } from '../features/management/Editor'
 import { Servers } from '../pages/servers/Servers'
+import { Applications } from '../pages/applications/Applications'
 import { Agents } from '../pages/agents/Agents'
 import { Groups } from '../pages/groups/Groups'
 import { Dialog } from '../shared/ui'
@@ -181,6 +182,8 @@ export function Dashboard({
             !error && <p>Загружаем серверы…</p>
           ) : group ? (
             <Groups nodes={nodes} groups={groups} edit={show} show={(group) => browse({ group })} />
+          ) : page === 'applications' ? (
+            <Applications nodes={nodes} id={id} />
           ) : !nodes.length ? (
             <section className="surface empty start">
               <Server />

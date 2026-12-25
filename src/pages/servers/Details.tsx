@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import {
   ArrowLeft,
+  Boxes,
   Clock3,
   Cpu,
   KeyRound,
@@ -84,6 +85,10 @@ export function Details({
         <button onClick={() => action('tcp')}>
           <RadioTower />
           Настроить TCP
+        </button>
+        <button onClick={() => (location.hash = 'applications/' + node.id)}>
+          <Boxes />
+          Приложения
         </button>
         <button className="danger" onClick={() => action('delete')}>
           <Trash2 />

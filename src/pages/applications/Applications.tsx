@@ -1,0 +1,536 @@
+import { useEffect, useState } from 'react'
+import {
+  Boxes,
+  Settings2,
+  ShieldCheck,
+  Globe,
+  Copy,
+  Server,
+  ArrowRight,
+  Check,
+  Network,
+} from 'lucide-react'
+import type { Machine } from '../../entities/fleet/model'
+import { api } from '../../shared/api/client'
+import { draft, prepare, type State, type Draft } from './model'
+import { Progress } from './Progress'
+import './applications.css'
+
+const base = '/api/applications'
+
+export function Applications({ nodes, id }: { nodes: Machine[]; id: string }) {
+  const [state, set] = useState<State>()
+  const [error, warn] = useState(false)
+  const [stream, reopen] = useState(0)
+  useEffect(() => {
+    const source = new EventSource(base + '/live')
+    source.onmessage = (e) => {
+      set(JSON.parse(e.data))
+      warn(false)
+    }
+    source.onerror = () => warn(true)
+    return () => source.close()
+  }, [stream])
+  const node = nodes.find((n) => n.id === id) || nodes[0]
+  return (
+    <section className="rn">
+      {error && (
+        <p role="alert">
+          Связь прервана. Восстанавливаем соединение…{' '}
+          <button onClick={() => reopen((s) => s + 1)}>Повторить</button>
+        </p>
+      )}
+      {!state && !error && <p>Загружаем настройки…</p>}
+      {state && (
+        <Installer
+          key={node?.id || 'empty'}
+          {...{ nodes, node, state }}
+          offline={error}
+          refresh={() => reopen((s) => s + 1)}
+        />
+      )}
+    </section>
+  )
+}
+
+function Installer({
+  node,
+  nodes,
+  state,
+  offline,
+  refresh,
+}: {
+  node?: Machine
+  nodes: Machine[]
+  state: State
+  offline: boolean
+  refresh: () => void
+}) {
+  const [d, setDraft] = useState(() => draft(state.settings))
+  const [domain, setDomain] = useState('')
+  const [tab, open] = useState(0)
+  const [secret, key] = useState('')
+  const [token, setToken] = useState('')
+  const [saveToken, remember] = useState(false)
+  const [clear, forget] = useState(false)
+  const [message, tell] = useState('')
+  const [error, warn] = useState('')
+  const [busy, wait] = useState(false)
+  const [approved, confirm] = useState(false)
+  const [check, setCheck] = useState('')
+  const [command, setCommand] = useState('')
+  const job = state.jobs.find((j) => j.node_id === node?.id)
+  const active = !!job && !job.finished_at
+  const device = state.devices.find((dev) => dev.node_id === node?.id)
+  const ready =
+    !!job &&
+    job.id === check &&
+    job.stage === 'ready' &&
+    Date.now() - Date.parse(job.finished_at!) < 600000
+  const defaults = draft(state.settings)
+  const changed = (Object.keys(defaults) as (keyof Draft)[]).some((k) => defaults[k] !== d[k])
+  const available = !!device && Date.now() - Date.parse(device.seen_at) < 45000
+  const installed = device?.installed && !active
+  const ssh = (ready ? job?.progress.ssh_ports : undefined)?.join(', ')
+  const plan = ready ? job?.progress.firewall : ''
+  function reset() {
+    setCheck('')
+    confirm(false)
+    warn('')
+    tell('')
+  }
+  function change(patch: Partial<Draft>) {
+    reset()
+    setDraft({ ...d, ...patch })
+  }
+  async function act(action: 'save' | 'check' | 'install' | 'upgrade') {
+    wait(true)
+    warn('')
+    tell('')
+    try {
+      if (action === 'upgrade') {
+        const res = await api<{ command: string }>('/api/nodes/' + node!.id + '/upgrade-apps', {})
+        setCommand(res.command)
+        return
+      }
+      const p = prepare(d, domain, action === 'save')
+      if (action === 'save') {
+        await api(base + '/defaults', {
+          settings: p.settings,
+          token: saveToken && d.cloudflare ? token.trim() || null : null,
+          clear_token: clear,
+        })
+        tell('Настройки проекта сохранены')
+        remember(false)
+        forget(false)
+        setToken('')
+      } else if (action === 'check') {
+        confirm(false)
+        const res = await api<{ id: string }>(base + '/' + node!.id + '/check', p)
+        setCheck(res.id)
+      } else if (ready && approved) {
+        await api(base + '/' + node!.id + '/install', {
+          secret: secret.trim(),
+          token: d.cloudflare ? token.trim() || null : null,
+          confirmed: true,
+          check_id: check,
+        })
+        reset()
+        key('')
+        setToken('')
+        remember(false)
+      }
+      refresh()
+    } catch (e) {
+      warn((e as Error).message)
+    } finally {
+      wait(false)
+    }
+  }
+  const input = (
+    title: string,
+    value: string,
+    set: (v: string) => void,
+    placeholder = '',
+    password = false,
+  ) => (
+    <label>
+      {title}
+      <input
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        type={password ? 'password' : 'text'}
+        placeholder={placeholder}
+        autoComplete={password ? 'new-password' : 'off'}
+      />
+    </label>
+  )
+  const toggle = (title: string, on: boolean, update: (value: boolean) => void, disabled = false) => (
+    <label className="rn-toggle">
+      <input
+        type="checkbox"
+        checked={on}
+        disabled={disabled}
+        onChange={(e) => update(e.target.checked)}
+      />
+      {title}
+    </label>
+  )
+  const cfInput = input(
+    state.has_token ? 'Заменить токен Cloudflare' : 'Токен Cloudflare',
+    token,
+    (v) => {
+      setToken(v)
+      forget(false)
+      confirm(false)
+    },
+    state.has_token ? 'Сохранён в проекте' : 'API Token',
+    true,
+  )
+  const tabs = ['Установка', 'Настройки', 'Порты']
+  return (
+    <>
+      <div className="rn-box">
+        <div className="rn-heading">
+          <span className="rn-logo">
+            <Boxes />
+          </span>
+          <div>
+            <h2>Remnawave Node</h2>
+            <small>Docker · Debian и Ubuntu</small>
+          </div>
+          <select
+            aria-label="Сервер"
+            value={node?.id || ''}
+            disabled={!node || busy}
+            onChange={(e) => (location.hash = 'applications/' + e.target.value)}
+          >
+            {!node && <option value="">Нет серверов</option>}
+            {nodes.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        {!active && (
+          <div className="rn-tabs">
+            {tabs.map((name, i) => (
+              <button
+                key={i}
+                aria-pressed={tab === i}
+                onClick={() => {
+                  open(i)
+                  warn('')
+                  tell('')
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+        {active ? (
+          <>
+            {!available && <p role="alert">Нет связи с агентом. Показан последний полученный этап.</p>}
+            <Progress job={job} />
+          </>
+        ) : (
+          <>
+            <fieldset disabled={busy}>
+              {tab === 0 ? (
+                <>
+                  {!state.enabled ? (
+                    <p>Обновите установочный комплект панели и ключ подписи.</p>
+                  ) : !node ? (
+                    <p>Подключите сервер в разделе «Серверы».</p>
+                  ) : installed ? (
+                    <>
+                      {job?.stage === 'succeeded' || job?.stage === 'failed' ? (
+                        <Progress job={job} />
+                      ) : (
+                        <p>Установка уже найдена на сервере. Файлы сохранены.</p>
+                      )}
+                    </>
+                  ) : !device ? (
+                    <>
+                      <h3>Подготовьте агент и Helper</h3>
+                      <p>
+                        Для приложений нужен комплект 0.5.0 с ключом этой панели. Если агент только что
+                        подключился, дождитесь первого ответа.
+                      </p>
+                      {node.enrolled_at && (
+                        <button className="secondary" onClick={() => act('upgrade')}>
+                          Получить команду обновления
+                        </button>
+                      )}
+                      {command && (
+                        <>
+                          <p>Выполните на сервере по SSH. Регистрация сохранится.</p>
+                          <code>{command}</code>
+                          <button
+                            onClick={() =>
+                              navigator.clipboard.writeText(command).then(
+                                () => tell('Скопировано'),
+                                () => warn('Выделите команду и скопируйте вручную.'),
+                              )
+                            }
+                          >
+                            <Copy />
+                            Скопировать
+                          </button>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="rn-summary">
+                        <button onClick={() => open(1)}>
+                          <Globe />
+                          <span>
+                            <small>Тип установки</small>
+                            {d.site
+                              ? 'С сайтом · ' + (d.transport === 'tls' ? 'TLS' : 'Reality')
+                              : 'Без сайта'}
+                          </span>
+                          <Settings2 />
+                        </button>
+                        <button onClick={() => open(1)}>
+                          <Server />
+                          <span>
+                            <small>Панель Remnawave</small>
+                            {d.panel_ip || 'Указать IPv4'}
+                          </span>
+                          <Settings2 />
+                        </button>
+                        <button onClick={() => open(2)}>
+                          <Network />
+                          <span>
+                            <small>Входящие порты</small>SSH {ssh || '22*'} · {d.http ? '80 · ' : ''}
+                            {d.tcp} TCP{d.allowUDP ? ' · ' + d.udp + ' UDP' : ''} · API {d.api_port}
+                          </span>
+                          <Settings2 />
+                        </button>
+                      </div>
+                      {!ssh && <small>* Порт SSH уточним на сервере перед установкой.</small>}
+                      {d.site &&
+                        input(
+                          'Домен сайта',
+                          domain,
+                          (v) => {
+                            reset()
+                            setDomain(v)
+                          },
+                          'node.example.org',
+                        )}
+                      {job?.stage === 'failed' && <Progress job={job} />}
+                      {!available && (
+                        <p role="alert">Нет свежего ответа агента. Дождитесь восстановления связи.</p>
+                      )}
+                      {ready && (
+                        <>
+                          <div className="rn-note">
+                            <strong>
+                              <ShieldCheck />
+                              Проверка пройдена · SSH {ssh}
+                            </strong>
+                            <p>
+                              {plan === 'strict'
+                                ? 'Чистый сервер. Включим UFW и запретим остальные входящие подключения.'
+                                : 'Сохраним действующие правила UFW и добавим правила ноды.'}{' '}
+                              Порт {d.api_port}/TCP для API откроем только с {d.panel_ip}.
+                            </p>
+                            {d.restrict_userns && (
+                              <p>
+                                Будет запрещено создание пользовательских пространств имён. Это может
+                                нарушить работу других программ.
+                              </p>
+                            )}
+                            {d.ipv6 && <p>Включим IPv6 в системе и откроем клиентские порты по IPv6.</p>}
+                            {d.site && (
+                              <p>
+                                Установим Nginx и Certbot, загрузим сайт sleepy-cat.{' '}
+                                {d.cloudflare
+                                  ? 'Разрешаем создать DNS-запись через Cloudflare.'
+                                  : 'Заранее направьте A-запись домена на ноду.'}
+                              </p>
+                            )}
+                            <small>
+                              Перед изменением сети сохраним копию. При потере связи вернём настройки UFW
+                              и ядра.
+                            </small>
+                          </div>
+                          {input('SECRET_KEY из панели Remnawave', secret, key, 'Для этой ноды', true)}
+                          {d.cloudflare && cfInput}
+                          {toggle('Подтверждаю установку и изменение сетевых правил', approved, confirm)}
+                        </>
+                      )}
+                      <footer>
+                        <small>
+                          {changed
+                            ? 'Изменения только для этой установки'
+                            : 'Значения по умолчанию для проекта'}
+                        </small>
+                        {ready ? (
+                          <button
+                            className="primary"
+                            disabled={!approved || !secret.trim() || offline || !available}
+                            onClick={() => act('install')}
+                          >
+                            Установить <ArrowRight />
+                          </button>
+                        ) : (
+                          <button
+                            className="primary"
+                            disabled={!available || offline}
+                            onClick={() => act('check')}
+                          >
+                            Проверить сервер <ArrowRight />
+                          </button>
+                        )}
+                      </footer>
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  {tab === 1 ? (
+                    <>
+                      <h3>Тип установки</h3>
+                      <div className="rn-options">
+                        {[false, true].map((site) => (
+                          <button
+                            key={String(site)}
+                            aria-pressed={site === d.site}
+                            onClick={() =>
+                              change({ site, http: site || d.http, cloudflare: site && d.cloudflare })
+                            }
+                          >
+                            {site === d.site && <Check />}
+                            {site ? 'С сайтом · Selfsteal' : 'Без сайта'}
+                          </button>
+                        ))}
+                      </div>
+                      {d.site && (
+                        <>
+                          <h3>Транспорт сайта</h3>
+                          <div className="rn-options">
+                            {(['reality', 'tls'] as const).map((t) => (
+                              <button
+                                key={t}
+                                aria-pressed={d.transport === t}
+                                onClick={() => change({ transport: t })}
+                              >
+                                {t === 'tls' ? 'TLS · 8080' : 'Reality · 8443'}
+                              </button>
+                            ))}
+                          </div>
+                          <small>
+                            Локальный порт сайта доступен только на сервере. Домен указывается при
+                            установке.
+                          </small>
+                          {input(
+                            'Email для сертификата',
+                            d.email,
+                            (email) => change({ email }),
+                            'admin@example.org',
+                          )}
+                          {toggle('Настроить DNS через Cloudflare', d.cloudflare, (cloudflare) =>
+                            change({ cloudflare }),
+                          )}
+                          {d.cloudflare && (
+                            <>
+                              {cfInput}
+                              {toggle(
+                                'Сохранить токен в проекте в зашифрованном виде',
+                                saveToken,
+                                (v) => {
+                                  remember(v)
+                                  forget(false)
+                                },
+                              )}
+                            </>
+                          )}
+                        </>
+                      )}
+                      {state.has_token &&
+                        toggle('Удалить сохранённый токен при сохранении проекта', clear, (v) => {
+                          forget(v)
+                          remember(false)
+                        })}
+                      {input(
+                        'IPv4 панели Remnawave',
+                        d.panel_ip,
+                        (panel_ip) => change({ panel_ip }),
+                        'Например, 192.0.2.10',
+                      )}
+                      <small>Адрес, с которого панель Remnawave обращается к API ноды.</small>
+                      {toggle('Включить IPv6 в ОС и UFW', d.ipv6, (ipv6) => change({ ipv6 }))}
+                      {toggle('Ограничить user namespaces', d.restrict_userns, (restrict_userns) =>
+                        change({ restrict_userns }),
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <h3>Доступ к серверу</h3>
+                      <p>
+                        SSH · {ssh || '22 по умолчанию'}. Сохраняем фактические порты SSH. Изменять их
+                        здесь нельзя.
+                      </p>
+                      {toggle('HTTP · 80/TCP', d.http, (http) => change({ http }), d.site)}
+                      {d.site && (
+                        <small>HTTP требуется для проверки домена и продления сертификата.</small>
+                      )}
+                      {input('Порт API · TCP', d.api_port, (api_port) => change({ api_port }))}
+                      <small>Доступ только с {d.panel_ip || 'IPv4 панели Remnawave'}.</small>
+                      {input('Клиентские порты TCP', d.tcp, (tcp) => change({ tcp }))}
+                      {toggle('Клиентский UDP', d.allowUDP, (allowUDP) => change({ allowUDP }))}
+                      {d.allowUDP && input('Клиентские порты UDP', d.udp, (udp) => change({ udp }))}
+                      <small>
+                        Несколько портов вводите через запятую. Строгий режим применяем только на чистом
+                        сервере.
+                      </small>
+                    </>
+                  )}
+                  <footer>
+                    <button
+                      disabled={!changed}
+                      onClick={() => {
+                        reset()
+                        setDraft(draft(state.settings))
+                      }}
+                    >
+                      Сбросить
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={offline || !state.enabled}
+                      onClick={() => act('save')}
+                    >
+                      Сохранить для проекта
+                    </button>
+                    <button className="primary" onClick={() => open(0)}>
+                      К установке
+                    </button>
+                  </footer>
+                </>
+              )}
+            </fieldset>
+          </>
+        )}
+        {message && <p role="status">{message}</p>}
+        {error && <p role="alert">{error}</p>}
+      </div>
+      {state.jobs.some((j) => j.node_id === node?.id && j.finished_at) && (
+        <details className="rn-log">
+          <summary>История заданий</summary>
+          {state.jobs
+            .filter((j) => j.node_id === node?.id && j.finished_at)
+            .map((j) => (
+              <Progress job={j} key={j.id} />
+            ))}
+        </details>
+      )}
+    </>
+  )
+}
