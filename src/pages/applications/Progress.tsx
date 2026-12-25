@@ -32,26 +32,39 @@ const errors: Record<string, string> = {
   storage: 'Проверьте свободное место на диске.',
   download: 'Не удалось скачать образ из Docker Hub.',
   dependencies: 'Не удалось установить зависимости. Проверьте доступ к репозиториям APT.',
-  site: 'Установка сайта прервана. Старая версия Helper не передала подробную причину.',
-  site_packages: 'Не удалось установить Nginx или Certbot. Проверьте репозитории APT и наличие плагина python3-certbot-dns-cloudflare для DNS-01.',
+  site: 'Установка сайта прервана. Подробная причина не передана. Проверьте журнал Certbot на ноде.',
+  site_packages:
+    'Не удалось установить Nginx или Certbot. Проверьте репозитории APT и наличие плагина python3-certbot-dns-cloudflare для DNS-01.',
   public_ip: 'Не удалось определить публичный IPv4 ноды. Проверьте исходящие HTTPS-соединения.',
-  cf_access: 'Cloudflare отклонил запрос. Проверьте токен, доступ к зоне домена и права Zone Read и DNS Edit.',
-  cf_record: 'Не удалось настроить A-запись. Проверьте зону и существующие A или CNAME. Чужие записи не перезаписываются.',
-  dns_mismatch: 'Домен не указывает на IPv4 ноды. Проверьте A-запись в режиме DNS only и ответы 1.1.1.1 и 8.8.8.8.',
+  cf_access:
+    'Cloudflare отклонил запрос. Проверьте токен, доступ к зоне домена и права Zone Read и DNS Edit.',
+  cf_record:
+    'Не удалось настроить A-запись. Проверьте зону и существующие A или CNAME. Чужие записи не перезаписываются.',
+  dns_mismatch:
+    'Домен не указывает на IPv4 ноды. Проверьте A-запись в режиме DNS only и ответы 1.1.1.1 и 8.8.8.8.',
   dns_ipv6: 'AAAA не соответствует IPv6 ноды. Исправьте запись или включите IPv6 на сервере.',
-  site_files: 'Не удалось загрузить или проверить сайт. Проверьте доступ ноды к GitHub и свободное место.',
+  site_files:
+    'Не удалось загрузить или проверить сайт. Проверьте доступ ноды к GitHub и свободное место.',
   nginx: 'Не удалось применить конфигурацию Nginx. Проверьте nginx -t, порт 80 и конфликты server_name.',
-  http_timeout: 'Let’s Encrypt не смог подключиться к домену по TCP/80. Проверьте входящие соединения или выберите DNS-01.',
-  http_challenge: 'Не пройдена проверка HTTP-01. Проверьте доступ к /.well-known/acme-challenge/ по порту 80 или выберите DNS-01.',
-  dns_challenge: 'Let’s Encrypt не подтвердил TXT-запись _acme-challenge. Проверьте делегирование DNS и распространение TXT.',
-  cf_plugin: 'Certbot не смог выполнить проверку через Cloudflare. Проверьте плагин, зону и право DNS Edit у токена.',
-  acme_limit: 'Let’s Encrypt временно ограничил выпуск. Срок следующей попытки указан в журнале Certbot.',
+  http_timeout:
+    'Let’s Encrypt не смог подключиться к домену по TCP/80. Проверьте входящие соединения или выберите DNS-01.',
+  http_challenge:
+    'Не пройдена проверка HTTP-01. Проверьте доступ к /.well-known/acme-challenge/ по порту 80 или выберите DNS-01.',
+  dns_challenge:
+    'Let’s Encrypt не подтвердил TXT-запись _acme-challenge. Проверьте делегирование DNS и распространение TXT.',
+  cf_plugin:
+    'Certbot не смог выполнить проверку через Cloudflare. Проверьте плагин, зону и право DNS Edit у токена.',
+  acme_limit:
+    'Let’s Encrypt временно ограничил выпуск. Срок следующей попытки указан в журнале Certbot.',
   acme_contact: 'Let’s Encrypt отклонил контактный адрес. Исправьте email в настройках сайта.',
   certificate: 'Не удалось получить сертификат. Проверьте /var/log/letsencrypt/letsencrypt.log на ноде.',
-  cert_mount: 'Не удалось подключить сертификат к ноде. Проверьте файлы сертификата и тома Docker Compose.',
+  cert_mount:
+    'Не удалось подключить сертификат к ноде. Проверьте файлы сертификата и тома Docker Compose.',
   renewal: 'Не удалось настроить продление. Проверьте remnanode-cert-renew.timer и состояние systemd.',
-  retry_conflict: 'Файлы изменились или принадлежат другой установке. Автоматический повтор остановлен. Проверьте /opt/remnanode и /etc/remnanode.',
-  retry_busy: 'На сервере уже есть контейнер remnanode. Повтор остановлен, чтобы сохранить работающую установку.',
+  retry_conflict:
+    'Файлы изменились или принадлежат другой установке. Автоматический повтор остановлен. Проверьте /opt/remnanode и /etc/remnanode.',
+  retry_busy:
+    'На сервере уже есть контейнер remnanode. Повтор остановлен, чтобы сохранить работающую установку.',
   configuration: 'Не удалось применить настройки.',
   starting: 'Контейнер не запустился.',
   verifying: 'API не ответил. Проверьте SECRET_KEY и порт.',
@@ -67,7 +80,8 @@ export function Progress({ job }: { job: Job }) {
   const { stage, progress, reason, finished_at } = job
   const dns = !!job.settings.settings.acme && dnsChallenge(job.settings.settings)
   const label = (step: string) => {
-    if (step === 'certificate') return 'Получаем сертификат Let’s Encrypt · ' + (dns ? 'DNS-01' : 'HTTP-01')
+    if (step === 'certificate')
+      return 'Получаем сертификат Let’s Encrypt · ' + (dns ? 'DNS-01' : 'HTTP-01')
     if (step === 'dns') return 'Проверяем A и AAAA домена'
     return stages[step] || step
   }
@@ -81,12 +95,29 @@ export function Progress({ job }: { job: Job }) {
           'backup',
           'configuration',
           'firewall',
-          ...(job.settings.settings.site ? ['site', 'dns', 'website', 'certificate', ...(job.settings.settings.acme ? ['linking'] : [])] : []),
+          ...(job.settings.settings.site
+            ? [
+                'site',
+                'dns',
+                'website',
+                'certificate',
+                ...(job.settings.settings.acme ? ['linking'] : []),
+              ]
+            : []),
           'starting',
           'verifying',
         ]
   const complete = progress.completed || []
-  const failed = reason && steps.find((step) => !complete.includes(step))
+  const failed =
+    reason && (complete.length || job.operation === 'check')
+      ? steps.find((step) => !complete.includes(step))
+      : undefined
+  const heading =
+    failed === 'certificate'
+      ? 'Не удалось получить сертификат · ' + (dns ? 'DNS-01' : 'HTTP-01')
+      : failed
+        ? 'Сбой на этапе «' + label(failed) + '»'
+        : label(stage)
   const Icon = !finished_at ? LoaderCircle : reason ? CircleAlert : CheckCircle2
   const value =
     finished_at && !reason
@@ -96,7 +127,7 @@ export function Progress({ job }: { job: Job }) {
     <section className={'rn-progress ' + (reason ? 'issue' : '')} aria-live="polite">
       <div>
         <Icon className={!finished_at ? 'rn-spin' : ''} />
-        <strong>{failed ? 'Сбой на этапе «' + label(failed) + '»' : label(stage)}</strong>
+        <strong>{heading}</strong>
         {!finished_at && <small>{progress.elapsed || 0} с</small>}
       </div>
       {!finished_at && (
@@ -118,7 +149,8 @@ export function Progress({ job }: { job: Job }) {
         </summary>
         {[...new Set([...steps, ...complete])].map((step) => (
           <small key={step}>
-            {complete.includes(step) ? '✓' : step === failed ? '✕' : step === stage ? '●' : '○'}　{label(step)}
+            {complete.includes(step) ? '✓' : step === failed ? '✕' : step === stage ? '●' : '○'}　
+            {label(step)}
           </small>
         ))}
         <small>

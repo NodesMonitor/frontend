@@ -30,7 +30,13 @@ export type State = {
   has_token: boolean
   enabled: boolean
   jobs: Job[]
-  devices: { node_id: string; installed: boolean; seen_at: string; package_id: string; retry_id?: string | null }[]
+  devices: {
+    node_id: string
+    installed: boolean
+    seen_at: string
+    package_id: string
+    retry_id?: string | null
+  }[]
 }
 
 export function dnsChallenge(s: Pick<Settings, 'acme' | 'cloudflare'>) {
@@ -38,8 +44,9 @@ export function dnsChallenge(s: Pick<Settings, 'acme' | 'cloudflare'>) {
 }
 
 export const draft = (s: Settings) => ({
-  acme: 'auto' as const,
   ...s,
+  cloudflare: s.site && !s.acme ? true : s.cloudflare,
+  acme: s.acme ?? 'auto',
   api_port: String(s.api_port),
   tcp: s.tcp.join(', '),
   udp: s.udp.join(', ') || '443',

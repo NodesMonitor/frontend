@@ -92,8 +92,11 @@ function Installer({
   const changed = (Object.keys(defaults) as (keyof Draft)[]).some((k) => defaults[k] !== d[k])
   const available = !!device && Date.now() - Date.parse(device.seen_at) < 45000
   const installed = device?.installed && !active
-  const failedInstall = state.jobs.find(j => j.node_id === node?.id &&
-    (device?.retry_id ? j.id === device.retry_id : j.operation === 'install' && j.stage === 'failed'))
+  const failedInstall = state.jobs.find(
+    (j) =>
+      j.node_id === node?.id &&
+      (device?.retry_id ? j.id === device.retry_id : j.operation === 'install' && j.stage === 'failed'),
+  )
   const retrying = !!retry && (!installed || retry === device?.retry_id)
   const canRetry = !!node && available && !offline && !active && (!installed || !!device?.retry_id)
   const dns = dnsChallenge(d)
@@ -108,15 +111,9 @@ function Installer({
   }
   function beginRetry() {
     if (!canRetry) return
-    const previous = failedInstall?.settings ?? job?.settings
-    if (!previous) return
+    const previous = failedInstall?.settings ?? job?.settings ?? { settings: state.settings, domain: '' }
     reset()
-    const settings = { ...previous.settings }
-    if (settings.site && !settings.acme) {
-      settings.acme = 'dns-01'
-      settings.cloudflare = true
-    }
-    setDraft(draft(settings))
+    setDraft(draft(previous.settings))
     setDomain(previous.domain)
     key('')
     setToken('')
@@ -152,8 +149,10 @@ function Installer({
         setToken('')
       } else if (action === 'check') {
         confirm(false)
-        const res = await api<{ id: string }>(base + '/' + node!.id + '/check',
-          { ...p, retry_of: retrying ? device?.retry_id ?? null : null })
+        const res = await api<{ id: string }>(base + '/' + node!.id + '/check', {
+          ...p,
+          retry_of: retrying ? (device?.retry_id ?? null) : null,
+        })
         setCheck(res.id)
       } else if (ready && approved) {
         await api(base + '/' + node!.id + '/install', {
@@ -277,7 +276,11 @@ function Installer({
                       <p>Для DNS-01 и повторной установки нужен Helper 0.5.2 или новее.</p>
                       <a href="#agents">Обновить в разделе «Агенты»</a>
                     </>
-                  ) : !retrying && (installed || (job?.operation === 'install' && job.stage === 'failed' && job.reason !== 'rollback_failed')) ? (
+                  ) : !retrying &&
+                    (installed ||
+                      (job?.operation === 'install' &&
+                        job.stage === 'failed' &&
+                        job.reason !== 'rollback_failed')) ? (
                     <>
                       {job?.stage === 'succeeded' || job?.stage === 'failed' ? (
                         <Progress job={job} />
@@ -286,7 +289,11 @@ function Installer({
                       )}
                       {(device?.retry_id || !installed) && (
                         <footer>
-                          <small>{available ? 'Сначала проверим сервер. Данные работающей ноды сохранятся.' : 'Нет связи с агентом.'}</small>
+                          <small>
+                            {available
+                              ? 'Перед установкой повторно проверим сервер.'
+                              : 'Нет связи с агентом.'}
+                          </small>
                           <button className="primary" disabled={!canRetry} onClick={beginRetry}>
                             Повторить установку <ArrowRight />
                           </button>
@@ -328,9 +335,20 @@ function Installer({
                       {retrying && (
                         <div className="rn-note">
                           <strong>Повторная установка</strong>
-                          <p>Проверьте параметры. После проверки сервера введите SECRET_KEY заново.
-                            {installed && ' Сохраним копию прежних файлов перед заменой.'}</p>
-                          <button onClick={() => {reset(); setRetry(''); key(''); setToken('')}}>Отменить повтор</button>
+                          <p>
+                            Сверьте параметры. После проверки сервера введите SECRET_KEY заново.
+                            {installed && ' Сохраним копию прежних файлов перед заменой.'}
+                          </p>
+                          <button
+                            onClick={() => {
+                              reset()
+                              setRetry('')
+                              key('')
+                              setToken('')
+                            }}
+                          >
+                            Отменить повтор
+                          </button>
                         </div>
                       )}
                       <div className="rn-summary">
@@ -339,7 +357,9 @@ function Installer({
                           <span>
                             <small>Тип установки</small>
                             {d.site
-                              ? 'С сайтом · ' + (d.transport === 'tls' ? 'TLS' : 'Reality') + (dns ? ' · DNS-01' : ' · HTTP-01')
+                              ? 'С сайтом · ' +
+                                (d.transport === 'tls' ? 'TLS' : 'Reality') +
+                                (dns ? ' · DNS-01' : ' · HTTP-01')
                               : 'Без сайта'}
                           </span>
                           <Settings2 />
@@ -372,7 +392,9 @@ function Installer({
                           },
                           'node.example.org',
                         )}
-                      {job?.stage === 'failed' && (!retrying || job.operation === 'check') && <Progress job={job} />}
+                      {job?.stage === 'failed' && (!retrying || job.operation === 'check') && (
+                        <Progress job={job} />
+                      )}
                       {!available && (
                         <p role="alert">Нет свежего ответа агента. Дождитесь восстановления связи.</p>
                       )}
@@ -426,7 +448,13 @@ function Installer({
                         {ready ? (
                           <button
                             className="primary"
-                            disabled={!approved || !secret.trim() || (d.cloudflare && !token.trim() && !state.has_token) || offline || !available}
+                            disabled={
+                              !approved ||
+                              !secret.trim() ||
+                              (d.cloudflare && !token.trim() && !state.has_token) ||
+                              offline ||
+                              !available
+                            }
                             onClick={() => act('install')}
                           >
                             {retrying ? 'Установить повторно' : 'Установить'} <ArrowRight />
@@ -489,24 +517,32 @@ function Installer({
                           )}
                           <h3>Проверка домена для Let’s Encrypt</h3>
                           <div className="rn-options">
-                            <button aria-pressed={dns} onClick={() => change({ acme: 'dns-01', cloudflare: true })}>
+                            <button
+                              aria-pressed={dns}
+                              onClick={() => change({ acme: 'dns-01', cloudflare: true })}
+                            >
                               DNS-01 · Cloudflare
                             </button>
-                            <button aria-pressed={!dns} onClick={() => change({ acme: 'http-01', cloudflare: false })}>
+                            <button
+                              aria-pressed={!dns}
+                              onClick={() => change({ acme: 'http-01', cloudflare: false })}
+                            >
                               HTTP-01 · Nginx
                             </button>
                           </div>
                           {dns ? (
                             <small>
-                              Подтвердим домен временной TXT-записью. Для продления сохраним токен на ноде
-                              с правами 0600. Ограничьте его нужной зоной и правами Zone Read и DNS Edit.
-                              Порт 80 останется открытым.
+                              Подтвердим домен временной TXT-записью. Для продления сохраним токен на
+                              ноде с правами 0600. Ограничьте его нужной зоной и правами Zone Read и DNS
+                              Edit. Порт 80 останется открытым.
                             </small>
                           ) : (
                             <>
                               <small>Let’s Encrypt должен подключаться к ноде по TCP/80.</small>
-                              {toggle('Настроить A-запись через Cloudflare', d.cloudflare, (cloudflare) =>
-                                change({ cloudflare, acme: 'http-01' }),
+                              {toggle(
+                                'Настроить A-запись через Cloudflare',
+                                d.cloudflare,
+                                (cloudflare) => change({ cloudflare, acme: 'http-01' }),
                               )}
                             </>
                           )}
@@ -551,7 +587,11 @@ function Installer({
                       </p>
                       {toggle('HTTP · 80/TCP', d.http, (http) => change({ http }), d.site)}
                       {d.site && (
-                        <small>{dns ? 'HTTP остаётся доступным для сайта. Сертификат подтверждаем через DNS.' : 'HTTP требуется для проверки домена и продления сертификата.'}</small>
+                        <small>
+                          {dns
+                            ? 'HTTP остаётся доступным для сайта. Сертификат подтверждаем через DNS.'
+                            : 'HTTP требуется для проверки домена и продления сертификата.'}
+                        </small>
                       )}
                       {input('Порт API · TCP', d.api_port, (api_port) => change({ api_port }))}
                       <small>Доступ только с {d.panel_ip || 'IPv4 панели Remnawave'}.</small>
