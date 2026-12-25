@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
-import { Search, Star, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import { Search, Star, SlidersHorizontal } from 'lucide-react'
 import {
   type Machine,
   type Group,
@@ -165,18 +165,21 @@ export function Servers({
             {visible.map((n) => (
               <button
                 className={'row ' + (current.id === n.id ? 'active' : '')}
+                aria-current={current.id === n.id ? 'true' : undefined}
                 key={n.id}
                 onClick={() => select(n.id)}
               >
-                <span>
-                  <b>
-                    {n.name} {n.pinned && <Star size={15} fill="currentColor" />}
-                  </b>
-                  <small>{n.ip || n.provider || n.group_name || 'Без группы'}</small>
+                <span className="server-summary">
+                  <span>
+                    <b>
+                      <span title={n.name}>{n.name}</span>
+                      {n.pinned && <Star size={15} fill="currentColor" />}
+                    </b>
+                    <small>{n.ip || n.provider || n.group_name || 'Без группы'}</small>
+                  </span>
                   <Badge status={n.status} />
-                  <Sparks node={n} series={sparks.data?.[n.id]} failed={sparks.failed} />
                 </span>
-                <ChevronRight />
+                <Sparks node={n} series={sparks.data?.[n.id]} failed={sparks.failed} />
               </button>
             ))}
           </aside>

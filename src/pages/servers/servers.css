@@ -38,21 +38,45 @@ select:focus-visible {
   grid-template-columns: minmax(258px, 32%) minmax(0, 1fr);
 }
 .workspace aside {
+  container-type: inline-size;
+  padding: 8px;
   max-height: calc(100dvh - 315px);
-  min-height: 145px;
+  min-height: 110px;
   overflow-y: auto;
 }
-.row span b {
+.server-summary,
+.server-summary b {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.row span b svg {
+.server-summary {
+  justify-content: space-between;
+}
+.server-summary b span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.server-summary small {
+  line-height: 1.4;
+  margin-top: 2px;
+  font-size: 0.8rem;
+}
+.server-summary b svg {
   width: 15px;
   height: 15px;
 }
 .row .badge {
-  margin-top: 8px;
+  flex: none;
+  max-width: 49%;
+  padding: 4px 8px;
+  gap: 5px;
+  font-size: 0.74rem;
+}
+.row .badge:before {
+  width: 7px;
+  height: 7px;
 }
 .details h2 {
   font-size: 1.55rem;

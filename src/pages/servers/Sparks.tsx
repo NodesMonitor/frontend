@@ -63,10 +63,19 @@ export function Sparks({
   if (failed) return <small>История недоступна</small>
   if (!series) return null
   const s = node.status === 'online' ? node.sample : null
+  const memory = ram(s)
+  if (
+    s?.cpu_percent == null &&
+    memory == null &&
+    !series.cpu.some((v) => v != null) &&
+    !series.ram.some((v) => v != null)
+  ) {
+    return <small>За последний час нет данных</small>
+  }
   return (
     <span className="sparks" title="Последний час · шаг 2 минуты">
       <Mini name="CPU" current={s?.cpu_percent} values={series.cpu} />
-      <Mini name="RAM" current={ram(s)} values={series.ram} />
+      <Mini name="RAM" current={memory} values={series.ram} />
     </span>
   )
 }

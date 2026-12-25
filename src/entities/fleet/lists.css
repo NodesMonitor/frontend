@@ -8,10 +8,12 @@
   color: var(--muted);
   font-size: 0.81rem;
 }
-.star.pinned,
-.row svg[fill='currentColor'] {
+.star.pinned {
   color: var(--accent);
   background: var(--tint);
+}
+.server-summary svg {
+  color: var(--accent);
 }
 .link {
   color: var(--accent);
