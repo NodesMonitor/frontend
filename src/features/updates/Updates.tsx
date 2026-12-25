@@ -1,3 +1,4 @@
+import { BulkUpdates, EnableUpdates, UpdateButton } from './BundleUpdates'
 import { Credentials } from './Credentials'
 import { type ReactNode, useState } from 'react'
 import { ArrowUpCircle, History } from 'lucide-react'
@@ -8,7 +9,14 @@ import { useSeries } from '../../shared/hooks/useSeries'
 
 const components = { agent: 'Agent', helper: 'Helper' }
 type Component = keyof typeof components
-type Device = { node_id: string; arch: string; agent: string; helper: string; seen_at: string }
+type Device = {
+  target?: string | null
+  node_id: string
+  arch: string
+  agent: string
+  helper: string
+  seen_at: string
+}
 type Release = { component: Component; version: string; arch: string }
 type Job = {
   id: string
@@ -59,15 +67,7 @@ const base = '/api/updates'
 const localTime = (iso: string) => new Date(iso).toLocaleString('ru')
 const compare = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true })
 
-function NodeUpdates({
-  node,
-  report,
-  refresh,
-}: {
-  node: Machine
-  report: Report
-  refresh: () => void
-}) {
+function NodeUpdates({ node, report, refresh }: { node: Machine; report: Report; refresh: () => void }) {
   const device = report.devices.find((d) => d.node_id === node.id)
   const jobs = report.jobs.filter((j) => j.node_id === node.id)
   const current = jobs[0]
@@ -110,9 +110,25 @@ function NodeUpdates({
             {components[current.component]} {current.version} · {stages[current.stage]}
           </strong>
         ) : !device ? (
-          <small>Для обновлений нужен комплект с поддержкой подписи и открытым ключом.</small>
+          node.enrolled_at ? (
+            <EnableUpdates id={node.id} />
+          ) : (
+            <small>Сначала подключите агент</small>
+          )
         ) : !online ? (
           <small>Ждём свежий сигнал от ноды</small>
+        ) : device.target ? (
+          <UpdateButton
+            target={{ node_id: node.id, name: node.name, version: device.target }}
+            refresh={refresh}
+            component={
+              device.helper === device.target
+                ? 'Agent'
+                : device.agent === device.target
+                  ? 'Helper'
+                  : 'Helper и Agent'
+            }
+          />
         ) : available.length === 0 ? (
           <small>Нет новых версий для {device.arch}</small>
         ) : (
@@ -134,6 +150,23 @@ function NodeUpdates({
           })
         )}
       </div>
+      {device?.target && online && !active && (
+        <details className="update-log">
+          <summary>Обновить отдельный компонент</summary>
+          <div className="update-actions">
+            {(['agent', 'helper'] as const).map((component) => {
+              const latest = available.find((r) => r.component === component)
+              return (
+                latest && (
+                  <button key={component} onClick={() => select(latest)}>
+                    {components[component]} до {latest.version}
+                  </button>
+                )
+              )
+            })}
+          </div>
+        </details>
+      )}
       {current && (
         <details className="update-log">
           <summary>
@@ -214,9 +247,7 @@ function NodeUpdates({
               busy ||
               !!active ||
               !online ||
-              !available.some(
-                (r) => r.component === target.component && r.version === target.version,
-              )
+              !available.some((r) => r.component === target.component && r.version === target.version)
             }
             onClick={start}
           >
@@ -247,6 +278,19 @@ export function Updates({
             'Проверяем версии…'
           )}
         </div>
+      )}
+      {data && (
+        <BulkUpdates
+          refresh={retry}
+          targets={nodes.flatMap((node) => {
+            const device = data.devices.find((d) => d.node_id === node.id)
+            return device?.target &&
+              Date.now() - Date.parse(device.seen_at) < 45000 &&
+              !data.jobs.some((job) => job.node_id === node.id && !job.finished_at)
+              ? [{ node_id: node.id, name: node.name, version: device.target }]
+              : []
+          })}
+        />
       )}
       {nodes.map((n) => (
         <div key={n.id} className="update-row">

@@ -42,3 +42,24 @@
   display: grid;
   gap: 8px;
 }
+
+.update-actions button.primary {
+  color: white;
+}
+.update-actions button:disabled {
+  cursor: progress;
+}
+label.update-target {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+}
+.update-target input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
