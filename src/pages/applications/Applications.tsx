@@ -77,6 +77,7 @@ function Installer({
   const [error, warn] = useState('')
   const [busy, wait] = useState(false)
   const [approved, confirm] = useState(false)
+  const [retry, setRetry] = useState('')
   const [check, setCheck] = useState('')
   const [command, setCommand] = useState('')
   const job = state.jobs.find((j) => j.node_id === node?.id)
@@ -91,6 +92,10 @@ function Installer({
   const changed = (Object.keys(defaults) as (keyof Draft)[]).some((k) => defaults[k] !== d[k])
   const available = !!device && Date.now() - Date.parse(device.seen_at) < 45000
   const installed = device?.installed && !active
+  const failedInstall = state.jobs.find(j => j.node_id === node?.id &&
+    (device?.retry_id ? j.id === device.retry_id : j.operation === 'install' && j.stage === 'failed'))
+  const retrying = !!retry && (!installed || retry === device?.retry_id)
+  const canRetry = !!node && available && !offline && !active && (!installed || !!device?.retry_id)
   const dns = dnsChallenge(d)
   const legacy = !!device && device.package_id !== 'remnanode-v2'
   const ssh = (ready ? job?.progress.ssh_ports : undefined)?.join(', ')
@@ -100,6 +105,25 @@ function Installer({
     confirm(false)
     warn('')
     tell('')
+  }
+  function beginRetry() {
+    if (!canRetry) return
+    const previous = failedInstall?.settings ?? job?.settings
+    if (!previous) return
+    reset()
+    const settings = { ...previous.settings }
+    if (settings.site && !settings.acme) {
+      settings.acme = 'dns-01'
+      settings.cloudflare = true
+    }
+    setDraft(draft(settings))
+    setDomain(previous.domain)
+    key('')
+    setToken('')
+    remember(false)
+    forget(false)
+    setRetry(device?.retry_id || job!.id)
+    open(0)
   }
   function change(patch: Partial<Draft>) {
     reset()
@@ -128,7 +152,8 @@ function Installer({
         setToken('')
       } else if (action === 'check') {
         confirm(false)
-        const res = await api<{ id: string }>(base + '/' + node!.id + '/check', p)
+        const res = await api<{ id: string }>(base + '/' + node!.id + '/check',
+          { ...p, retry_of: retrying ? device?.retry_id ?? null : null })
         setCheck(res.id)
       } else if (ready && approved) {
         await api(base + '/' + node!.id + '/install', {
@@ -138,6 +163,7 @@ function Installer({
           check_id: check,
         })
         reset()
+        setRetry('')
         key('')
         setToken('')
         remember(false)
@@ -251,12 +277,20 @@ function Installer({
                       <p>Для DNS-01 и повторной установки нужен Helper 0.5.2 или новее.</p>
                       <a href="#agents">Обновить в разделе «Агенты»</a>
                     </>
-                  ) : installed ? (
+                  ) : !retrying && (installed || (job?.operation === 'install' && job.stage === 'failed' && job.reason !== 'rollback_failed')) ? (
                     <>
                       {job?.stage === 'succeeded' || job?.stage === 'failed' ? (
                         <Progress job={job} />
                       ) : (
-                        <p>Установка уже найдена на сервере. Файлы сохранены.</p>
+                        <p>На сервере обнаружены файлы ноды.</p>
+                      )}
+                      {(device?.retry_id || !installed) && (
+                        <footer>
+                          <small>{available ? 'Сначала проверим сервер. Данные работающей ноды сохранятся.' : 'Нет связи с агентом.'}</small>
+                          <button className="primary" disabled={!canRetry} onClick={beginRetry}>
+                            Повторить установку <ArrowRight />
+                          </button>
+                        </footer>
                       )}
                     </>
                   ) : !device ? (
@@ -291,6 +325,14 @@ function Installer({
                     </>
                   ) : (
                     <>
+                      {retrying && (
+                        <div className="rn-note">
+                          <strong>Повторная установка</strong>
+                          <p>Проверьте параметры. После проверки сервера введите SECRET_KEY заново.
+                            {installed && ' Сохраним копию прежних файлов перед заменой.'}</p>
+                          <button onClick={() => {reset(); setRetry(''); key(''); setToken('')}}>Отменить повтор</button>
+                        </div>
+                      )}
                       <div className="rn-summary">
                         <button onClick={() => open(1)}>
                           <Globe />
@@ -330,7 +372,7 @@ function Installer({
                           },
                           'node.example.org',
                         )}
-                      {job?.stage === 'failed' && <Progress job={job} />}
+                      {job?.stage === 'failed' && (!retrying || job.operation === 'check') && <Progress job={job} />}
                       {!available && (
                         <p role="alert">Нет свежего ответа агента. Дождитесь восстановления связи.</p>
                       )}
@@ -387,7 +429,7 @@ function Installer({
                             disabled={!approved || !secret.trim() || (d.cloudflare && !token.trim() && !state.has_token) || offline || !available}
                             onClick={() => act('install')}
                           >
-                            Установить <ArrowRight />
+                            {retrying ? 'Установить повторно' : 'Установить'} <ArrowRight />
                           </button>
                         ) : (
                           <button
