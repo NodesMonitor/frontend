@@ -12,6 +12,11 @@ export function TelegramSettings({ initial, refresh }: { initial: Channel; refre
   const [edited, change] = useState(false)
   const token = useRef<HTMLInputElement>(null)
   async function action(kind: 'save' | 'test' | 'remove', data?: FormData) {
+    const topic = String(data?.get('message_thread_id') ?? '').trim()
+    if (topic && (!/^[1-9]\d*$/.test(topic) || Number(topic) > 2147483647)) {
+      fail('ID топика должен быть целым числом от 1 до 2147483647')
+      return
+    }
     working(true)
     fail('')
     inform('')
@@ -20,6 +25,7 @@ export function TelegramSettings({ initial, refresh }: { initial: Channel; refre
         const updated = await api<Channel>(base, {
           enabled: data?.has('enabled'),
           chat_id: String(data?.get('chat_id')).trim(),
+          message_thread_id: topic ? Number(topic) : null,
           token: token.current?.value.trim() || null,
         })
         setChannel(updated)
@@ -30,7 +36,7 @@ export function TelegramSettings({ initial, refresh }: { initial: Channel; refre
         inform('Проверка добавлена в очередь. Результат появится в истории.')
       } else {
         await api(base + '/remove', {})
-        setChannel({ enabled: false, chat_id: '' })
+        setChannel({ enabled: false, chat_id: '', message_thread_id: null })
         change(false)
         inform('Канал удалён')
       }
@@ -57,33 +63,47 @@ export function TelegramSettings({ initial, refresh }: { initial: Channel; refre
         </small>
       </div>
       <p>
-        Откройте диалог с ботом и нажмите «Старт» или добавьте его в группу. Укажите числовой ID
-        чата.
+        Нажмите «Старт» в чате с ботом или добавьте его в группу. Для отправки в тему
+        супергруппы укажите ID топика.
       </p>
       <form
-        key={channel.chat_id}
+        key={channel.chat_id + ':' + channel.message_thread_id}
         onSubmit={(e) => {
           e.preventDefault()
           action('save', new FormData(e.currentTarget))
         }}
         onChange={() => {
           change(true)
+          fail('')
           inform('')
           confirm(false)
         }}
       >
-        <label>
-          ID чата
-          <input
-            name="chat_id"
-            required
-            disabled={busy}
-            autoComplete="off"
-            maxLength={20}
-            defaultValue={channel.chat_id}
-            placeholder="Например, −100…"
-          />
-        </label>
+        <div className="telegram-target">
+          <label>
+            ID чата
+            <input
+              name="chat_id"
+              required
+              disabled={busy}
+              autoComplete="off"
+              maxLength={20}
+              defaultValue={channel.chat_id}
+              placeholder="Например, -100…"
+            />
+          </label>
+          <label>
+            ID топика
+            <input
+              name="message_thread_id"
+              inputMode="numeric"
+              disabled={busy}
+              autoComplete="off"
+              defaultValue={channel.message_thread_id ?? ''}
+              placeholder="Необязательно"
+            />
+          </label>
+        </div>
         <label>
           Токен бота
           <input

@@ -59,6 +59,11 @@
 .notifications input {
   padding: 11px 12px;
 }
+.telegram-target {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  column-gap: 12px;
+}
 .rule-card .toggle {
   margin: 0;
 }
