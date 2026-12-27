@@ -240,3 +240,42 @@
     transition: none;
   }
 }
+
+.rn-host {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 20px;
+}
+.rn-host summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rn-host summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--accent);
+}
+.rn-host[open] summary::after { content: '−'; }
+.rn-host .rn-options { margin: 18px 0 10px; }
+.rn-host .rn-options button { min-width: 0; overflow-wrap: anywhere; }
+.rn-host-list, .rn-host-ports {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  gap: 0 18px;
+  margin-top: 14px;
+}
+.rn-host-list label.rn-toggle {
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 14px 0;
+}
+.rn-host label small {
+  font-weight: 500;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.rn-host label select { display: block; margin: 8px 0; }
+.rn-host footer small { flex: 1 1 220px; }
+.rn-host .primary { margin: 0; width: auto; }

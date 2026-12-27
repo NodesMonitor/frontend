@@ -13,13 +13,20 @@ export type Settings = {
   acme?: 'auto' | 'dns-01' | 'http-01'
 }
 export type Plan = { settings: Settings; domain: string; retry_of?: string | null }
+export type HostProfile = {
+  groups: string[]
+  ipv6: 'keep' | 'enable' | 'disable'
+  ipv6_ports: boolean
+  tcp: number[]
+  udp: number[]
+}
 export type Job = {
   node_id: string
   id: string
-  operation: 'install' | 'check'
+  operation: 'install' | 'check' | 'host_check' | 'host_apply'
   stage: string
   reason: string
-  settings: Plan
+  settings: Partial<Plan> & { host?: HostProfile }
   finished_at: string | null
   created_at: string
   initiator: string

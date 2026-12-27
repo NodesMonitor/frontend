@@ -22,6 +22,15 @@ const stages: Record<string, string> = {
   failed: 'Задание остановлено',
 }
 const errors: Record<string, string> = {
+  tuning: 'Ядро отклонило параметры профиля. Проверьте поддержку выбранных групп.',
+  checking: 'Не удалось прочитать конфигурацию хоста. Проверьте Docker, SSH и файлы ноды.',
+  missing_profile: 'Проверьте запущенный контейнер remnanode, NODE_PORT и настройки менеджера.',
+  conflict: 'Проверьте файлы настроек и каталог журналов. Ссылки не поддерживаются.',
+  ipv6: 'Обнаружены адреса, маршрут или соединения IPv6. Выберите «Сохранить».',
+  clock: 'Проверьте доступность службы синхронизации времени.',
+  docker: 'Не удалось применить настройки службы Docker.',
+  logs: 'Не удалось настроить logrotate.',
+  host_rules: 'Не удалось применить правила UFW. Проверьте доступ и порядок правил.',
   unsupported: 'Нужны Debian или Ubuntu, Docker Compose, systemd и Python 3.',
   occupied: 'Один из выбранных портов занят. Проверьте раздел «Порты».',
   installed: 'Найдена существующая установка или файлы Remnawave. Они сохранены.',
@@ -78,15 +87,27 @@ const errors: Record<string, string> = {
 }
 export function Progress({ job }: { job: Job }) {
   const { stage, progress, reason, finished_at } = job
-  const dns = !!job.settings.settings.acme && dnsChallenge(job.settings.settings)
+  const host = job.settings.host
+  const dns = !!job.settings.settings?.acme && dnsChallenge(job.settings.settings)
+  const hostStages: Record<string, string> = {
+    ready: 'Хост проверен', succeeded: 'Настройки хоста применены',
+    backup: 'Сохраняем исходные параметры хоста', tuning: 'Применяем профиль ядра',
+    clock: 'Включаем синхронизацию времени', logs: 'Настраиваем ротацию журналов',
+    docker: 'Проверяем Docker', host_rules: 'Применяем правила UFW',
+    firewall: 'Проверяем связь с панелью', rollback: 'Восстанавливаем настройки хоста',
+  }
   const label = (step: string) => {
+    if (host && hostStages[step]) return hostStages[step]
     if (step === 'certificate')
       return 'Получаем сертификат Let’s Encrypt · ' + (dns ? 'DNS-01' : 'HTTP-01')
     if (step === 'dns') return 'Проверяем A и AAAA домена'
     return stages[step] || step
   }
   const steps =
-    job.operation === 'check'
+    job.operation === 'host_apply' && host
+      ? ['checking', 'backup', 'tuning', ...['clock', 'logs', 'docker', 'ufw']
+          .filter(g => host.groups.includes(g)).map(g => g === 'ufw' ? 'host_rules' : g), 'firewall']
+    : job.operation === 'check' || job.operation === 'host_check'
       ? ['checking']
       : [
           'checking',
@@ -95,7 +116,7 @@ export function Progress({ job }: { job: Job }) {
           'backup',
           'configuration',
           'firewall',
-          ...(job.settings.settings.site
+          ...(job.settings.settings?.site
             ? [
                 'site',
                 'dns',
@@ -109,7 +130,7 @@ export function Progress({ job }: { job: Job }) {
         ]
   const complete = progress.completed || []
   const failed =
-    reason && (complete.length || job.operation === 'check')
+    reason && (complete.length || job.operation === 'check' || host)
       ? steps.find((step) => !complete.includes(step))
       : undefined
   const heading =
@@ -142,7 +163,7 @@ export function Progress({ job }: { job: Job }) {
         </div>
       )}
       {reason && <p role="alert">{errors[reason] || 'Проверьте состояние сервера.'}</p>}
-      {complete.includes('rollback') && <p>Сетевые настройки восстановлены.</p>}
+      {complete.includes('rollback') && <p>Настройки восстановлены.</p>}
       <details>
         <summary>
           Подробнее <ChevronDown />
@@ -158,7 +179,7 @@ export function Progress({ job }: { job: Job }) {
         </small>
         {finished_at && (
           <small>
-            {new Date(finished_at).toLocaleString('ru')} · {stages[stage]}
+            {new Date(finished_at).toLocaleString('ru')} · {label(stage)}
           </small>
         )}
       </details>
