@@ -20,13 +20,15 @@ export type HostProfile = {
   tcp: number[]
   udp: number[]
 }
+export type Website = Pick<Settings, 'site' | 'transport' | 'email' | 'cloudflare' | 'acme'> & {domain: string}
+export type Access = { panel_ip: string | null; api_port: number | null }
 export type Job = {
   node_id: string
   id: string
   operation: 'install' | 'check' | 'host_check' | 'host_apply'
   stage: string
   reason: string
-  settings: Partial<Plan> & { host?: HostProfile }
+  settings: Partial<Plan> & { host?: HostProfile; website?: Website; access?: Access }
   finished_at: string | null
   created_at: string
   initiator: string

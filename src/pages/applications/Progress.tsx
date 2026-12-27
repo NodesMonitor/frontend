@@ -54,7 +54,8 @@ const errors: Record<string, string> = {
   dns_ipv6: 'AAAA не соответствует IPv6 ноды. Исправьте запись или включите IPv6 на сервере.',
   site_files:
     'Не удалось загрузить или проверить сайт. Проверьте доступ ноды к GitHub и свободное место.',
-  nginx: 'Не удалось применить конфигурацию Nginx. Проверьте nginx -t, порт 80 и конфликты server_name.',
+  nginx:
+    'Не удалось применить конфигурацию Nginx. Проверьте nginx -t, порт 80 и конфликты server_name.',
   http_timeout:
     'Let’s Encrypt не смог подключиться к домену по TCP/80. Проверьте входящие соединения или выберите DNS-01.',
   http_challenge:
@@ -66,7 +67,8 @@ const errors: Record<string, string> = {
   acme_limit:
     'Let’s Encrypt временно ограничил выпуск. Срок следующей попытки указан в журнале Certbot.',
   acme_contact: 'Let’s Encrypt отклонил контактный адрес. Исправьте email в настройках сайта.',
-  certificate: 'Не удалось получить сертификат. Проверьте /var/log/letsencrypt/letsencrypt.log на ноде.',
+  certificate:
+    'Не удалось получить сертификат. Проверьте /var/log/letsencrypt/letsencrypt.log на ноде.',
   cert_mount:
     'Не удалось подключить сертификат к ноде. Проверьте файлы сертификата и тома Docker Compose.',
   renewal: 'Не удалось настроить продление. Проверьте remnanode-cert-renew.timer и состояние systemd.',
@@ -87,51 +89,88 @@ const errors: Record<string, string> = {
 }
 export function Progress({ job }: { job: Job }) {
   const { stage, progress, reason, finished_at } = job
-  const host = job.settings.host
-  const dns = !!job.settings.settings?.acme && dnsChallenge(job.settings.settings)
+  const { host, website, access } = job.settings
+  const editing = job.operation === 'host_check' || job.operation === 'host_apply'
+  const dns = website
+    ? website.cloudflare && website.acme !== 'http-01'
+    : !!job.settings.settings?.acme && dnsChallenge(job.settings.settings)
   const hostStages: Record<string, string> = {
-    ready: 'Хост проверен', succeeded: 'Настройки хоста применены',
-    backup: 'Сохраняем исходные параметры хоста', tuning: 'Применяем профиль ядра',
-    clock: 'Включаем синхронизацию времени', logs: 'Настраиваем ротацию журналов',
-    docker: 'Проверяем Docker', host_rules: 'Применяем правила UFW',
-    firewall: 'Проверяем связь с панелью', rollback: 'Восстанавливаем настройки хоста',
+    ready: 'Хост проверен',
+    succeeded: website
+      ? 'Настройки сайта применены'
+      : access
+        ? 'Доступ к API настроен'
+        : 'Настройки хоста применены',
+    site: website?.site ? 'Настраиваем сайт и сертификат' : 'Отключаем сайт',
+    backup: 'Сохраняем исходные параметры хоста',
+    tuning: 'Применяем профиль ядра',
+    clock: 'Включаем синхронизацию времени',
+    logs: 'Настраиваем ротацию журналов',
+    docker: 'Проверяем Docker',
+    host_rules: 'Применяем правила UFW',
+    firewall: 'Проверяем связь с панелью',
+    rollback: 'Восстанавливаем настройки хоста',
   }
   const label = (step: string) => {
-    if (host && hostStages[step]) return hostStages[step]
+    if (editing && hostStages[step]) return hostStages[step]
     if (step === 'certificate')
       return 'Получаем сертификат Let’s Encrypt · ' + (dns ? 'DNS-01' : 'HTTP-01')
     if (step === 'dns') return 'Проверяем A и AAAA домена'
     return stages[step] || step
   }
   const steps =
-    job.operation === 'host_apply' && host
-      ? ['checking', 'backup', 'tuning', ...['clock', 'logs', 'docker', 'ufw']
-          .filter(g => host.groups.includes(g)).map(g => g === 'ufw' ? 'host_rules' : g), 'firewall']
-    : job.operation === 'check' || job.operation === 'host_check'
-      ? ['checking']
-      : [
+    job.operation === 'host_apply' && website
+      ? [
           'checking',
-          'dependencies',
-          'download',
           'backup',
-          'configuration',
           'firewall',
-          ...(job.settings.settings?.site
-            ? [
-                'site',
-                'dns',
-                'website',
-                'certificate',
-                ...(job.settings.settings.acme ? ['linking'] : []),
-              ]
-            : []),
-          'starting',
-          'verifying',
+          'site',
+          ...(website.site ? ['dns', 'website', 'certificate', 'linking'] : []),
         ]
+      : job.operation === 'host_apply' && access
+        ? [
+            'checking',
+            'backup',
+            'configuration',
+            'host_rules',
+            ...(access.api_port ? ['verifying'] : []),
+            'firewall',
+          ]
+        : job.operation === 'host_apply' && host
+          ? [
+              'checking',
+              'backup',
+              'tuning',
+              ...['clock', 'logs', 'docker', 'ufw']
+                .filter(g => host.groups.includes(g))
+                .map(g => (g === 'ufw' ? 'host_rules' : g)),
+              'firewall',
+            ]
+          : job.operation === 'check' || job.operation === 'host_check'
+            ? ['checking']
+            : [
+                'checking',
+                'dependencies',
+                'download',
+                'backup',
+                'configuration',
+                'firewall',
+                ...(job.settings.settings?.site
+                  ? [
+                      'site',
+                      'dns',
+                      'website',
+                      'certificate',
+                      ...(job.settings.settings.acme ? ['linking'] : []),
+                    ]
+                  : []),
+                'starting',
+                'verifying',
+              ]
   const complete = progress.completed || []
   const failed =
-    reason && (complete.length || job.operation === 'check' || host)
-      ? steps.find((step) => !complete.includes(step))
+    reason && (complete.length || job.operation === 'check' || editing)
+      ? steps.find(step => !complete.includes(step))
       : undefined
   const heading =
     failed === 'certificate'
@@ -168,7 +207,7 @@ export function Progress({ job }: { job: Job }) {
         <summary>
           Подробнее <ChevronDown />
         </summary>
-        {[...new Set([...steps, ...complete])].map((step) => (
+        {[...new Set([...steps, ...complete])].map(step => (
           <small key={step}>
             {complete.includes(step) ? '✓' : step === failed ? '✕' : step === stage ? '●' : '○'}　
             {label(step)}
