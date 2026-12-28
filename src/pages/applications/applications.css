@@ -280,3 +280,18 @@
 .rn-host fieldset > label:first-child { margin-top: 16px; }
 .rn-host footer small { flex: 1 1 220px; }
 .rn-host .primary { margin: 0; width: auto; }
+.rn-clean {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.rn-clean-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.rn-clean ul { padding-left: 20px; font-size: .9rem; }
+.rn-clean footer { margin-top: 12px; }
+.rn-clean .rn-remove { color: var(--danger); background: var(--tint); }

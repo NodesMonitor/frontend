@@ -14,6 +14,7 @@ import type { Machine } from '../../entities/fleet/model'
 import { api } from '../../shared/api/client'
 import { draft, dnsChallenge, prepare, type State, type Draft } from './model'
 import { Progress } from './Progress'
+import { LegacyBlocklist } from './LegacyBlocklist'
 import { HostSettings } from './HostSettings'
 import './applications.css'
 
@@ -101,7 +102,7 @@ function Installer({
   const retrying = !!retry && (!installed || retry === device?.retry_id)
   const canRetry = !!node && available && !offline && !active && (!installed || !!device?.retry_id)
   const dns = dnsChallenge(d)
-  const legacy = !!device && !['remnanode-v2', 'remnanode-v3'].includes(device.package_id)
+  const legacy = !!device && !['remnanode-v2', 'remnanode-v3', 'remnanode-v4'].includes(device.package_id)
   const ssh = (ready ? job?.progress.ssh_ports : undefined)?.join(', ')
   const plan = ready ? job?.progress.firewall : ''
   function reset() {
@@ -288,12 +289,17 @@ function Installer({
                       ) : (
                         <p>На сервере обнаружены файлы ноды.</p>
                       )}
-                      {installed && !device.retry_id && (device.package_id === 'remnanode-v3' ? (
+                      {installed && !device.retry_id && (['remnanode-v3', 'remnanode-v4'].includes(device.package_id) ? (
                         <HostSettings key={job?.id} node={node.id} job={job}
                           disabled={offline || !available} refresh={refresh} />
                       ) : (
                         <p>Для настройки хоста без переустановки обновите Helper до 0.5.3 в разделе <a href="#agents">«Агенты»</a>.</p>
                       ))}
+                      {installed && !device.retry_id && (
+                        <LegacyBlocklist key={'cleanup-' + job?.id} node={node.id} name={node.name}
+                          supported={device.package_id === 'remnanode-v4'} job={job}
+                          disabled={offline || !available} refresh={refresh} />
+                      )}
                       {(device?.retry_id || !installed) && (
                         <footer>
                           <small>

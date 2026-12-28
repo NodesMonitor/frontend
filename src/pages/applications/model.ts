@@ -28,7 +28,7 @@ export type Job = {
   operation: 'install' | 'check' | 'host_check' | 'host_apply'
   stage: string
   reason: string
-  settings: Partial<Plan> & { host?: HostProfile; website?: Website; access?: Access }
+  settings: Partial<Plan> & { host?: HostProfile; website?: Website; access?: Access; blocklist?: true }
   finished_at: string | null
   created_at: string
   initiator: string

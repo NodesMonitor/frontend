@@ -77,6 +77,7 @@ export function HostSettings({
   const [error, fail] = useState('')
   const ready =
     job?.operation === 'host_check' &&
+    !job.settings.blocklist &&
     job.stage === 'ready' &&
     !edited &&
     Date.now() - Date.parse(job.finished_at!) < 600000

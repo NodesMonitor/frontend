@@ -22,6 +22,11 @@ const stages: Record<string, string> = {
   failed: 'Задание остановлено',
 }
 const errors: Record<string, string> = {
+  blocklist_check:
+    'Не удалось прочитать старый список. Проверьте наличие nft и доступ к systemd на ноде.',
+  blocklist_backup: 'Не удалось сохранить копию. Проверьте свободное место на сервере.',
+  blocklist_remove:
+    'Не удалось полностью удалить старый список. Проверьте результат отката и повторите проверку.',
   tuning: 'Ядро отклонило параметры профиля. Проверьте поддержку выбранных групп.',
   checking: 'Не удалось прочитать конфигурацию хоста. Проверьте Docker, SSH и файлы ноды.',
   missing_profile: 'Проверьте запущенный контейнер remnanode, NODE_PORT и настройки менеджера.',
@@ -89,7 +94,21 @@ const errors: Record<string, string> = {
 }
 export function Progress({ job }: { job: Job }) {
   const { stage, progress, reason, finished_at } = job
-  const { host, website, access } = job.settings
+  const { host, website, access, blocklist } = job.settings
+  const cleanupStages: Record<string, string> = {
+    checking: 'Ищем старый список блокировок IP',
+    ready: progress.completed?.includes('blocklist_empty')
+      ? 'Старый список блокировок не найден'
+      : 'Найдены компоненты старого списка блокировок',
+    backup: 'Сохраняем резервную копию списка и файлов',
+    blocklist_remove: 'Отключаем обновление списка и удаляем его правила',
+    blocklist_table: 'Найдена таблица inet remnanode_blocklist',
+    blocklist_units: 'Найдено обновление списка через systemd',
+    blocklist_files: 'Найдены служебные файлы или кэш',
+    blocklist_empty: 'Компонентов старого списка нет',
+    rollback: 'Восстанавливаем старый список из копии',
+    succeeded: 'Старый список блокировок IP удалён',
+  }
   const editing = job.operation === 'host_check' || job.operation === 'host_apply'
   const dns = website
     ? website.cloudflare && website.acme !== 'http-01'
@@ -112,6 +131,7 @@ export function Progress({ job }: { job: Job }) {
     rollback: 'Восстанавливаем настройки хоста',
   }
   const label = (step: string) => {
+    if (blocklist && cleanupStages[step]) return cleanupStages[step]
     if (editing && hostStages[step]) return hostStages[step]
     if (step === 'certificate')
       return 'Получаем сертификат Let’s Encrypt · ' + (dns ? 'DNS-01' : 'HTTP-01')
@@ -119,54 +139,56 @@ export function Progress({ job }: { job: Job }) {
     return stages[step] || step
   }
   const steps =
-    job.operation === 'host_apply' && website
-      ? [
-          'checking',
-          'backup',
-          'firewall',
-          'site',
-          ...(website.site ? ['dns', 'website', 'certificate', 'linking'] : []),
-        ]
-      : job.operation === 'host_apply' && access
+    job.operation === 'host_apply' && blocklist
+      ? ['checking', 'backup', 'blocklist_remove', 'firewall']
+      : job.operation === 'host_apply' && website
         ? [
             'checking',
             'backup',
-            'configuration',
-            'host_rules',
-            ...(access.api_port ? ['verifying'] : []),
             'firewall',
+            'site',
+            ...(website.site ? ['dns', 'website', 'certificate', 'linking'] : []),
           ]
-        : job.operation === 'host_apply' && host
+        : job.operation === 'host_apply' && access
           ? [
               'checking',
               'backup',
-              'tuning',
-              ...['clock', 'logs', 'docker', 'ufw']
-                .filter(g => host.groups.includes(g))
-                .map(g => (g === 'ufw' ? 'host_rules' : g)),
+              'configuration',
+              'host_rules',
+              ...(access.api_port ? ['verifying'] : []),
               'firewall',
             ]
-          : job.operation === 'check' || job.operation === 'host_check'
-            ? ['checking']
-            : [
+          : job.operation === 'host_apply' && host
+            ? [
                 'checking',
-                'dependencies',
-                'download',
                 'backup',
-                'configuration',
+                'tuning',
+                ...['clock', 'logs', 'docker', 'ufw']
+                  .filter(g => host.groups.includes(g))
+                  .map(g => (g === 'ufw' ? 'host_rules' : g)),
                 'firewall',
-                ...(job.settings.settings?.site
-                  ? [
-                      'site',
-                      'dns',
-                      'website',
-                      'certificate',
-                      ...(job.settings.settings.acme ? ['linking'] : []),
-                    ]
-                  : []),
-                'starting',
-                'verifying',
               ]
+            : job.operation === 'check' || job.operation === 'host_check'
+              ? ['checking']
+              : [
+                  'checking',
+                  'dependencies',
+                  'download',
+                  'backup',
+                  'configuration',
+                  'firewall',
+                  ...(job.settings.settings?.site
+                    ? [
+                        'site',
+                        'dns',
+                        'website',
+                        'certificate',
+                        ...(job.settings.settings.acme ? ['linking'] : []),
+                      ]
+                    : []),
+                  'starting',
+                  'verifying',
+                ]
   const complete = progress.completed || []
   const failed =
     reason && (complete.length || job.operation === 'check' || editing)
@@ -195,7 +217,7 @@ export function Progress({ job }: { job: Job }) {
           className="rn-track"
           role="progressbar"
           aria-label="Завершённые этапы"
-          aria-valuenow={complete.length}
+          aria-valuenow={steps.filter(step => complete.includes(step)).length}
           aria-valuemax={steps.length}
         >
           <i style={{ width: value + '%' }} />
