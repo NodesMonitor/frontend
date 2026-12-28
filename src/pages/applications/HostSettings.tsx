@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { api } from '../../shared/api/client'
-import type { HostProfile, Job, Website } from './model'
+import { suggestDomain, validDomain, type HostProfile, type Job, type Settings, type Website } from './model'
+import { DomainField } from './DomainField'
 
 const groups = [
   ['transport', 'TCP и очереди', 'BBR или CUBIC, fq или fq_codel, таймауты и резерв портов'],
@@ -42,11 +43,17 @@ function ports(value: string) {
 export function HostSettings({
   node,
   job,
+  base,
+  current,
+  defaults,
   disabled,
   refresh,
 }: {
   node: string
   job?: Job
+  base: string
+  current?: Website | null
+  defaults: Settings
   disabled: boolean
   refresh: () => void
 }) {
@@ -55,16 +62,18 @@ export function HostSettings({
   const [action, setAction] = useState(access ? 'access' : website ? 'website' : 'host')
   const [address, setAddress] = useState(access?.panel_ip ?? '')
   const [port, setPort] = useState(access?.api_port?.toString() ?? '')
-  const [site, setSite] = useState<Website>(
-    website ?? {
-      site: true,
-      transport: 'reality',
-      email: '',
-      domain: '',
-      cloudflare: true,
-      acme: 'auto',
-    },
-  )
+  const [site, setSite] = useState<Website>(() => {
+    const saved = job?.stage === 'failed' && current ? current : (website ?? current)
+    if (saved?.site) return saved
+    return {
+      site: saved?.site ?? true,
+      transport: defaults.transport,
+      email: defaults.email,
+      domain: suggestDomain(base, node),
+      cloudflare: !defaults.site || defaults.cloudflare,
+      acme: defaults.acme ?? 'auto',
+    }
+  })
   const [token, setToken] = useState('')
   const [selected, select] = useState(prior?.groups ?? [])
   const [ipv6, setIPv6] = useState<HostProfile['ipv6']>(prior?.ipv6 ?? 'keep')
@@ -101,6 +110,7 @@ export function HostSettings({
       if (!site.site) return { site: false }
       if (!site.domain.trim() || !site.email.trim())
         throw Error('Укажите домен и почту для сертификата.')
+      if (!validDomain(site.domain.trim().toLowerCase())) throw Error('Проверьте домен сайта.')
       return { ...site, domain: site.domain.trim().toLowerCase(), email: site.email.trim() }
     }
     const network = selected.includes('ufw') || selected.includes('transport')
@@ -208,20 +218,26 @@ export function HostSettings({
             </label>
             {site.site ? (
               <>
-                <div className="rn-host-ports">
-                  <label>
-                    Домен сайта
-                    <input value={site.domain} onChange={e => changeSite({ domain: e.target.value })} />
-                  </label>
-                  <label>
-                    Почта для сертификата
-                    <input
-                      type="email"
-                      value={site.email}
-                      onChange={e => changeSite({ email: e.target.value })}
-                    />
-                  </label>
-                </div>
+                {!current && (
+                  <small>
+                    В истории панели нет настроек сайта. Сверьте транспорт и домен с настройками ноды.
+                  </small>
+                )}
+                <DomainField
+                  base={base}
+                  value={site.domain}
+                  current={current?.domain}
+                  manualDNS={!site.cloudflare}
+                  change={domain => changeSite({ domain })}
+                />
+                <label>
+                  Почта для сертификата
+                  <input
+                    type="email"
+                    value={site.email}
+                    onChange={e => changeSite({ email: e.target.value })}
+                  />
+                </label>
                 <label>
                   Проверка домена
                   <select

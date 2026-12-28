@@ -12,10 +12,11 @@ import {
 } from 'lucide-react'
 import type { Machine } from '../../entities/fleet/model'
 import { api } from '../../shared/api/client'
-import { draft, dnsChallenge, prepare, type State, type Draft } from './model'
+import { baseDomain, draft, dnsChallenge, prepare, suggestDomain, type State, type Draft } from './model'
 import { Progress } from './Progress'
 import { LegacyBlocklist } from './LegacyBlocklist'
 import { HostSettings } from './HostSettings'
+import { DomainField } from './DomainField'
 import './applications.css'
 
 const base = '/api/applications'
@@ -69,7 +70,9 @@ function Installer({
   refresh: () => void
 }) {
   const [d, setDraft] = useState(() => draft(state.settings))
-  const [domain, setDomain] = useState('')
+  const [root, setRoot] = useState(state.base_domain ?? '')
+  const [customDomain, setDomain] = useState<string | null>(null)
+  const domain = customDomain ?? (node ? suggestDomain(root, node.id) : '')
   const [tab, open] = useState(0)
   const [secret, key] = useState('')
   const [token, setToken] = useState('')
@@ -91,7 +94,9 @@ function Installer({
     job.stage === 'ready' &&
     Date.now() - Date.parse(job.finished_at!) < 600000
   const defaults = draft(state.settings)
-  const changed = (Object.keys(defaults) as (keyof Draft)[]).some((k) => defaults[k] !== d[k])
+  const changed =
+    root !== (state.base_domain ?? '') ||
+    (Object.keys(defaults) as (keyof Draft)[]).some((k) => defaults[k] !== d[k])
   const available = !!device && Date.now() - Date.parse(device.seen_at) < 45000
   const installed = device?.installed && !active
   const failedInstall = state.jobs.find(
@@ -140,11 +145,14 @@ function Installer({
       }
       const p = prepare(d, domain, action === 'save')
       if (action === 'save') {
+        const normalized = baseDomain(root)
         await api(base + '/defaults', {
           settings: p.settings,
+          base_domain: normalized,
           token: saveToken && d.cloudflare ? token.trim() || null : null,
           clear_token: clear,
         })
+        setRoot(normalized)
         tell('Настройки проекта сохранены')
         remember(false)
         forget(false)
@@ -291,6 +299,7 @@ function Installer({
                       )}
                       {installed && !device.retry_id && (['remnanode-v3', 'remnanode-v4'].includes(device.package_id) ? (
                         <HostSettings key={job?.id} node={node.id} job={job}
+                          base={root} current={device.website} defaults={state.settings}
                           disabled={offline || !available} refresh={refresh} />
                       ) : (
                         <p>Для настройки хоста без переустановки обновите Helper до 0.5.3 в разделе <a href="#agents">«Агенты»</a>.</p>
@@ -395,16 +404,17 @@ function Installer({
                         </button>
                       </div>
                       {!ssh && <small>* Порт SSH уточним на сервере перед установкой.</small>}
-                      {d.site &&
-                        input(
-                          'Домен сайта',
-                          domain,
-                          (v) => {
+                      {d.site && (
+                        <DomainField
+                          base={root}
+                          value={domain}
+                          manualDNS={!d.cloudflare}
+                          change={(v) => {
                             reset()
                             setDomain(v)
-                          },
-                          'node.example.org',
-                        )}
+                          }}
+                        />
+                      )}
                       {job?.stage === 'failed' && (!retrying || job.operation === 'check') && (
                         <Progress job={job} />
                       )}
@@ -504,6 +514,20 @@ function Installer({
                           </button>
                         ))}
                       </div>
+                      {input(
+                        'Базовый домен',
+                        root,
+                        (v) => {
+                          reset()
+                          setRoot(v)
+                          if (!retrying) setDomain(null)
+                        },
+                        'example.org',
+                      )}
+                      <small>
+                        Для каждой ноды предложим свой поддомен, например maple482951073.example.org.
+                        Оставьте поле пустым для ручного ввода. Имя сервера и действующие сайты сохранятся.
+                      </small>
                       {d.site && (
                         <>
                           <h3>Транспорт сайта</h3>
@@ -519,8 +543,7 @@ function Installer({
                             ))}
                           </div>
                           <small>
-                            Локальный порт сайта доступен только на сервере. Домен указывается при
-                            установке.
+                            Локальный порт сайта доступен только на сервере.
                           </small>
                           {input(
                             'Email для сертификата',
@@ -623,6 +646,8 @@ function Installer({
                       onClick={() => {
                         reset()
                         setDraft(draft(state.settings))
+                        setRoot(state.base_domain ?? '')
+                        if (!retrying) setDomain(null)
                       }}
                     >
                       Сбросить

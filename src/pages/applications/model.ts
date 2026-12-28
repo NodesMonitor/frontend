@@ -36,6 +36,7 @@ export type Job = {
 }
 export type State = {
   settings: Settings
+  base_domain?: string
   has_token: boolean
   enabled: boolean
   jobs: Job[]
@@ -45,6 +46,7 @@ export type State = {
     seen_at: string
     package_id: string
     retry_id?: string | null
+    website?: Website | null
   }[]
 }
 
@@ -89,7 +91,7 @@ export function prepare(d: Draft, domain: string, defaults: boolean): Plan {
   )
     throw Error('Для сайта нужны email, HTTP и клиентский TCP/443.')
   const name = s.site && !defaults ? domain.trim().toLowerCase() : ''
-  if (s.site && !defaults && !/^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/.test(name))
+  if (s.site && !defaults && !validDomain(name))
     throw Error('Введите домен сайта без https://.')
   const tcp = [
     settings.api_port,
@@ -104,4 +106,38 @@ export function prepare(d: Draft, domain: string, defaults: boolean): Plan {
       throw Error('Проверьте совпадение портов одного протокола, включая API и локальный порт сайта.')
   }
   return { settings, domain: name }
+}
+
+export function validDomain(name: string) {
+  return name.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(name)
+}
+
+const words = [
+  'amber', 'birch', 'cedar', 'delta', 'elm', 'fern', 'grove', 'hazel',
+  'iris', 'jade', 'kite', 'lunar', 'maple', 'north', 'ocean', 'pine',
+  'quartz', 'river', 'stone', 'tide', 'umber', 'violet', 'willow', 'zenith',
+  'alpine', 'brook', 'coral', 'dawn', 'frost', 'lake', 'mist', 'plum',
+]
+
+export function normalizedBase(input: string) {
+  const name = input.trim().toLowerCase().replace(/\.$/, '')
+  return name.length <= 237 && validDomain(name) ? name : ''
+}
+
+export function baseDomain(input: string) {
+  const name = normalizedBase(input)
+  if (input.trim() && !name)
+    throw Error('Укажите базовый домен без https://, пути и звёздочки, например example.org.')
+  return name
+}
+
+// The node's random UUID keeps the initial preview stable across sessions.
+// Only an explicit request for another name uses a fresh UUID.
+export function suggestDomain(base: string, uuid: string) {
+  const name = normalizedBase(base)
+  if (!name) return ''
+  const seed = parseInt(uuid.slice(-12), 16)
+  const word = words[seed % words.length]
+  const number = Math.floor(seed / words.length) % 1_000_000_000
+  return word + String(number).padStart(9, '0') + '.' + name
 }
