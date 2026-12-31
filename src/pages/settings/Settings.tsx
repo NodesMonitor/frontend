@@ -1,5 +1,6 @@
 import { type ReactNode, type FormEvent, useState } from 'react'
 import { api } from '../../shared/api/client'
+import { Backups } from './Backups'
 import { periods, type Period, type Sort } from '../../entities/fleet/model'
 
 type Props = {
@@ -54,6 +55,7 @@ export function Settings({
           {error && <p role="alert">{error}</p>}
         </form>
       </section>
+    <Backups />
     <section className="surface preferences">
       <h2>Интерфейс</h2>
       <div>Светлая или тёмная тема{theme}</div>
